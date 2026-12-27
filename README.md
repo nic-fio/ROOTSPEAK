@@ -145,7 +145,7 @@ distributions (`tests/distros`) and on GNOME, KDE Plasma and Cinnamon, on Waylan
 `tools/setup-dev.sh` says which ones are missing (with `--install` it installs them). `tools/backup.sh` saves
 the whole repository, with its history, in a single file.
 
-Administrators install the package of their distribution from https://rootspeak.nicfio.it
+Administrators install the package of their distribution from https://nic-fio.github.io/ROOTSPEAK/
 (`sudo apt install ./rootspeak_VERSION-1_amd64.deb`, `sudo dnf install ./rootspeak-VERSION-1.x86_64.rpm`,
 `sudo pacman -U …`), which puts everything in `/usr`; `tools/release.sh` builds the packages and the archive.
 From the source tree, or from the archive, `install.sh` installs in `/usr/local`:
@@ -209,8 +209,8 @@ noncommercial use**: personal use, study, hobby projects, and use by
 noncommercial organisations such as schools, charities and public bodies. Its
 source code is published under the
 [PolyForm Noncommercial License 1.0.0](LICENSE.md), which covers the current
-version, 0.2.1, too. For **commercial use**, including use at work inside a company, write
-to **rootspeak@nicfio.it**. [NOTICE.md](NOTICE.md) has the required notice and
+version, 0.2.1, too. For **commercial use**, including use at work inside a company, open an
+[issue](https://github.com/nic-fio/ROOTSPEAK/issues). [NOTICE.md](NOTICE.md) has the required notice and
 the third-party components (none embedded).
 
 Whoever has a copy of version 0.2.1 or of an earlier version may use it, at

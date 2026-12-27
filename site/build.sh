@@ -1,40 +1,34 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Nicola Fiorillo
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-# publish.sh - builds the site of RootSpeak in site/public/ and publishes it to
-# https://rootspeak.nicfio.it (the owner's VPS, user "progetti",
-# /srv/www/rootspeak.nicfio.it).
-#
-#   site/publish.sh            build and publish
-#   site/publish.sh --build    build only (look at site/public/ first)
+# build.sh - builds the website of RootSpeak in site/public/. GitHub Actions
+# (.github/workflows/site.yml) runs it and publishes the result on GitHub
+# Pages, https://nic-fio.github.io/ROOTSPEAK/, at every push that changes the
+# site, the manuals, the licences or the version.
 #
 # The site: the landing page (site/landing/index.html), the two manuals
-# (self-contained), the licence as a page, and the download of the current
-# version (download/: the packages, the archive and the source built by tools/release.sh,
-# SHA256SUMS, the licence). Run tools/release.sh first.
+# (self-contained) and the licence as a page. The downloads are the files of
+# the GitHub release vVERSION, made by tools/release.sh: the landing page links
+# them there.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OUT=$ROOT/site/public
-HOST=progetti@57.131.27.241
-DEST=/srv/www/rootspeak.nicfio.it
 VERSION=$(sed -n 's/^#define RSPEAK_VERSION "\(.*\)"/\1/p' "$ROOT/src/common.h")
-URL=https://rootspeak.nicfio.it
+URL=https://nic-fio.github.io/ROOTSPEAK
 ARCHIVE=rootspeak-$VERSION-linux-x86_64.tar.gz
 FILES=("$ARCHIVE" "rootspeak_$VERSION-1_amd64.deb" "rootspeak-$VERSION-1.x86_64.rpm" "rootspeak-$VERSION-1-x86_64.pkg.tar.zst"
 	"rootspeak-$VERSION-source.tar.gz")
-REL=$ROOT/build/release
+RELEASE=https://github.com/nic-fio/ROOTSPEAK/releases/download/v$VERSION
 
-for f in "${FILES[@]}"; do
-	[ -f "$REL/$f" ] || { echo "missing $REL/$f: run tools/release.sh first" >&2; exit 1; }
+for f in "${FILES[@]}" SHA256SUMS; do
 	# the landing page names the version and the files: they must be the current ones
-	grep -q "download/$f" "$ROOT/site/landing/index.html" ||
-		{ echo "site/landing/index.html does not link download/$f" >&2; exit 1; }
+	grep -qF "$RELEASE/$f" "$ROOT/site/landing/index.html" ||
+		{ echo "site/landing/index.html does not link $RELEASE/$f" >&2; exit 1; }
 done
-(cd "$REL" && sha256sum -c SHA256SUMS >/dev/null)
 
 rm -rf "$OUT"
-mkdir -p "$OUT/download"
+mkdir -p "$OUT"
 
 cp "$ROOT/site/landing/index.html" "$OUT/index.html"
 cp "$ROOT/docs/User Manual.html" "$ROOT/docs/Technical Manual.html" "$OUT/"
@@ -57,20 +51,8 @@ python3 "$SEO" "$OUT/licence.html" "$URL/licence.html" \
     "RootSpeak licence: PolyForm Noncommercial 1.0.0" \
     "RootSpeak is free for any noncommercial use, under the PolyForm Noncommercial License 1.0.0; the source code is public; commercial use needs a licence from the author."
 
-# the download, with the licence in a form every system opens
-DL=$OUT/download
-for f in "${FILES[@]}"; do cp "$REL/$f" "$DL/"; done
-cp "$REL/SHA256SUMS" "$DL/"
-sed 's/$/\r/' "$ROOT/LICENSE.md" > "$DL/LICENSE.txt"
-sed 's/$/\r/' "$ROOT/NOTICE.md" > "$DL/NOTICE.txt"
-
 cp "$ROOT/site/og.jpg" "$OUT/og.jpg"
 cp "$ROOT"/site/google*.html "$OUT/" 2>/dev/null || true
-cat > "$OUT/robots.txt" <<EOR
-User-agent: *
-Allow: /
-Sitemap: $URL/sitemap.xml
-EOR
 TODAY=$(date +%F)
 {
     echo '<?xml version="1.0" encoding="UTF-8"?>'
@@ -83,9 +65,3 @@ TODAY=$(date +%F)
 
 echo "built $OUT (version $VERSION):"
 (cd "$OUT" && find . -type f -printf '  %p  %s bytes\n' | sort)
-
-[ "${1:-}" = --build ] && exit 0
-
-# the server ends up identical to site/public (no rsync on either side)
-tar -C "$OUT" -cf - --mode=u=rwX,go=rX . | ssh "$HOST" "find '$DEST' -mindepth 1 -delete && tar -C '$DEST' -xf - --no-same-owner"
-echo "published to $URL"

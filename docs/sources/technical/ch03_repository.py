@@ -122,7 +122,7 @@ S1 = p("The repository contains the C code, the files to install on the system, 
     ("tools/release.sh", "The downloads: the archive (the programs built on RHEL 9 on the test server, "
      + c("install.sh") + ", " + c("etc/") + ", the manuals and the licence) and the three packages, in "
      + c("build/release/") + "."),
-    ("site/publish.sh", "Builds the website in " + c("site/public/") + " and copies it to the VPS."),
+    ("site/build.sh", "Builds the website in " + c("site/public/") + "; GitHub Actions publishes it on GitHub Pages."),
     ("site/seo-head.py", "Adds description, canonical address and link preview to a page of the website."),
     ("site/licence-page.py", "Turns " + c("LICENSE.md") + " into " + c("licence.html") + "."),
     ("docs/sources/build.py", "Generator of the two manuals and functions for figures and tables."),
@@ -250,7 +250,7 @@ S5 = steps([
 
 RELEASE = flow([("tools/release.sh", "on the test server", "dark"), ("rhel-9 image", "make, strip · glibc 2.34", "navy"),
                 ("build/release/", "archive, .deb, .rpm, Arch", "blue"), ("tests/distros", "packages on 22 systems", "amber"),
-                ("site/publish.sh", "rootspeak.nicfio.it", "green")],
+                ("GitHub", "release and website", "green")],
                "«FIG» — From the code to the download on the website", "Release")
 
 S6 = p("RootSpeak is distributed as built programs: a package for each family of distributions and an archive, "
@@ -278,11 +278,12 @@ S6 = p("RootSpeak is distributed as built programs: a package for each family of
     "with the package of each one installed by its package manager, plus the package scenarios (P); "
     + c("RSPEAK_ARCHIVE=build/release/….tar.gz") + " does the same with the archive. No build on the test "
     "machines; the summary records how RootSpeak was installed.",
-    c("site/publish.sh") + " builds the website in " + c("site/public/") + " (landing page, manuals, "
-    + c("licence.html") + ", " + c("download/") + ", " + c("og.jpg") + ", " + c("robots.txt") + ", "
-    + c("sitemap.xml") + "; " + c("download/") + " with the two archives, the packages and " + c("SHA256SUMS")
-    + ") and copies it to " + c("/srv/www/rootspeak.nicfio.it") + " on the VPS; "
-    + c("--build") + " only builds.",
+    "The files of " + c("build/release/") + " are uploaded to the GitHub release " + c("vVERSION") + ", where the "
+    "landing page links them.",
+    c("site/build.sh") + " builds the website in " + c("site/public/") + " (landing page, manuals, "
+    + c("licence.html") + ", " + c("og.jpg") + ", " + c("sitemap.xml") + ") and fails if the landing page does not "
+    "link the files of the current version; " + c(".github/workflows/site.yml") + " runs it and publishes the "
+    "result on GitHub Pages at every push that changes the site, the manuals, the licences or the version.",
 ]) + note("the libsystemd the programs link to (" + c("libsystemd.so.0") + ") keeps its interface across "
           "versions: the one of RHEL 9 is enough everywhere.", "libsystemd.")
 

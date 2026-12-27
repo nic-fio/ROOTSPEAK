@@ -80,7 +80,7 @@ mkdir -p "$OUT/$NAME/logos" && cp "$ROOT"/logos/rootspeak-icon* "$OUT/$NAME/logo
 cp "$ROOT/docs/User Manual.html" "$ROOT/docs/Technical Manual.html" "$OUT/$NAME/docs/"
 cat >"$OUT/$NAME/README.txt" <<EOF
 RootSpeak $VERSION - Advanced Messaging System for Linux
-https://rootspeak.nicfio.it
+https://nic-fio.github.io/ROOTSPEAK/
 
 The administrators of a Linux machine send messages to its users, in every
 terminal and on the desktop, and see who has confirmed reading them.
@@ -103,7 +103,7 @@ in /usr/local/share/doc/rootspeak/.
 
 RootSpeak is free for any noncommercial use: see LICENSE.md (PolyForm
 Noncommercial License 1.0.0). The source code is downloaded from the website. Copyright (c) 2026 Nicola Fiorillo.
-Contact: rootspeak@nicfio.it
+Contact: https://github.com/nic-fio/ROOTSPEAK/issues
 EOF
 
 tar -C "$OUT" --owner=0 --group=0 --mode=u=rwX,go=rX --sort=name -czf "$OUT/$NAME.tar.gz" "$NAME"
@@ -120,7 +120,7 @@ git -C "$ROOT" ls-files -co --exclude-standard -z -- "${SRCFILES[@]}" | tar -C "
 	tar -C "$OUT/$SRCNAME" -xf -
 cat >"$OUT/$SRCNAME/README.txt" <<EOF
 RootSpeak $VERSION - Advanced Messaging System for Linux - source code
-https://rootspeak.nicfio.it
+https://nic-fio.github.io/ROOTSPEAK/
 
 The source code of RootSpeak, published so that anyone can check what it does
 on their machines. It is published under the PolyForm Noncommercial License
@@ -142,7 +142,7 @@ Remove:
 How the packages are made: tools/packages/. The manuals are in docs/; the
 technical manual describes the architecture, the message store and security.
 
-Copyright (c) 2026 Nicola Fiorillo. Contact: rootspeak@nicfio.it
+Copyright (c) 2026 Nicola Fiorillo. Contact: https://github.com/nic-fio/ROOTSPEAK/issues
 EOF
 for f in src/rspeak.c install.sh LICENSE.md; do
 	[ -s "$OUT/$SRCNAME/$f" ] || { echo "the source archive has no $f" >&2; exit 1; }

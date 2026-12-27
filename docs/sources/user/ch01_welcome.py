@@ -117,8 +117,8 @@ S5 = p("RootSpeak is <b>free for any noncommercial use</b>: personal use, study,
         ["give copies to others for noncommercial purposes, with the licence and the required notice",
          "removing the copyright and licence notices"],
     ], "«TAB» — The licence in short") + \
-    note("to include RootSpeak in a product, or for anything else the licence does not allow, write to "
-         "<b>rootspeak@nicfio.it</b>.", "A written licence.")
+    note("to include RootSpeak in a product, or for anything else the licence does not allow, open an issue at "
+         "<b>github.com/nic-fio/ROOTSPEAK/issues</b>.", "A written licence.")
 
 CHAPTER = ("Welcome", [
     ("What RootSpeak is", S1),

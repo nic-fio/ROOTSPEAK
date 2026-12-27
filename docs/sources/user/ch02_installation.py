@@ -59,7 +59,7 @@ PACKAGES = table(["Distribution", "File", "Install with"], [
 ], "«TAB» — The download for each family of distributions")
 
 S2 = p("RootSpeak is free for noncommercial use (" + ref(1) + ", “Licence”) and is downloaded from its website, "
-       "<b>rootspeak.nicfio.it</b>, as a package for the package manager of your distribution: a " + c(".deb")
+       "<b>nic-fio.github.io/ROOTSPEAK</b>, as a package for the package manager of your distribution: a " + c(".deb")
        + " for Debian and Ubuntu, an " + c(".rpm") + " for the Fedora, RHEL and SUSE families, a package for Arch "
        "Linux. The programs are already built, nothing needs to be compiled; the package manager knows every file "
        "RootSpeak installs and removes them cleanly.", lead=True) + INSTALL_PATH + PACKAGES + steps([
@@ -152,7 +152,7 @@ S3 = p("The installation puts everything in the usual Linux places. Besides thes
     ], "«TAB» — What gets installed") + \
     note("the minimal installations of Ubuntu, and the container images of Ubuntu and Arch Linux, are set up not "
          "to extract " + c("/usr/share/doc") + ": there the package installs everything except the two manuals, "
-         "which are on the website, rootspeak.nicfio.it.", "Minimal systems.")
+         "which are on the website, nic-fio.github.io/ROOTSPEAK.", "Minimal systems.")
 
 S4 = p("The " + c("rspeak") + " command belongs to root and to the administrators group the machine already has: "
        + c("sudo") + " on Debian and Ubuntu, " + c("wheel") + " on Fedora and similar (failing that, " + c("admin")

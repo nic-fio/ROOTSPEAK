@@ -4,8 +4,8 @@ Required Notice: Copyright (c) 2026 Nicola Fiorillo (https://nicfio.it)
 
 RootSpeak - Advanced Messaging System for Linux - is released under the
 **PolyForm Noncommercial License 1.0.0**, the current version 0.2.1 included.
-See [LICENSE.md](LICENSE.md). It is free for any noncommercial use; for commercial use write to
-**rootspeak@nicfio.it**. The source code is published so that anyone can
+See [LICENSE.md](LICENSE.md). It is free for any noncommercial use; for commercial use open an issue at
+<https://github.com/nic-fio/ROOTSPEAK/issues>. The source code is published so that anyone can
 check what RootSpeak does on their machines.
 
 Whoever has a copy of version 0.2.1 or of an earlier version may use it, at

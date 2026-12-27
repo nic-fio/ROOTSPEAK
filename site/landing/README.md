@@ -16,9 +16,9 @@ download, and the page got its search-engine tags.
   texts quoted exactly). Its trial and pricing parts are superseded by the
   freeware decision.
 
-The page names the version and the archive
-(`download/rootspeak-VERSION-linux-x86_64.tar.gz`, «about 360 KB»): at a new
-version update them; `site/publish.sh` refuses to publish if the link does not
-match the current version. The site is built and published by
-`site/publish.sh` (see the technical manual, «The downloadable archive and the
-website»).
+The page names the version and links the files of the GitHub release
+(`releases/download/vVERSION/…`), with their sizes: at a new version update
+them; `site/build.sh` fails if the links do not match the current version. The
+site is built by `site/build.sh` and published on GitHub Pages by
+`.github/workflows/site.yml` (see the technical manual, «The downloadable
+archive and the website»).
