@@ -1,14 +1,14 @@
 {
  "meta": {
-  "date": "2026-10-05 10:24:41 UTC",
-  "version": "RootSpeak - Advanced Messaging System for Linux 0.2.1",
+  "date": "2026-12-28 13:45:03 UTC",
+  "version": "RootSpeak - Advanced Messaging System for Linux 0.2.2",
   "system": "Arch Linux, container with systemd",
-  "ok": 72,
+  "ok": 74,
   "failed": 0,
   "not_tested": 2,
-  "total": 74,
-  "commit": "64ef42bb71-modified",
-  "fingerprint": "8bf56d389921",
+  "total": 76,
+  "commit": "bb56fbac4e",
+  "fingerprint": "d0f5ceb75754",
   "only": ""
  },
  "results": [
@@ -29,7 +29,7 @@
    "outcome": "OK",
    "details": "from: admin",
    "measures": {
-    "seconds": 0.245
+    "seconds": 0.272
    }
   },
   {
@@ -130,7 +130,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds_from_login": 0.459
+    "seconds_from_login": 0.516
    }
   },
   {
@@ -139,7 +139,7 @@
    "description": "confirmation at login",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:23 (terminal pts/2)",
+   "details": "confirmed on 28/12 13:43 (terminal pts/2)",
    "measures": {}
   },
   {
@@ -150,8 +150,8 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds_send": 0.088,
-    "seconds_to_terminal": 0.139
+    "seconds_send": 0.047,
+    "seconds_to_terminal": 0.098
    }
   },
   {
@@ -209,7 +209,7 @@
    "description": "the user postpones",
    "expected": "delivered, postponed on …",
    "outcome": "OK",
-   "details": "delivered, written to 1 terminal, postponed on 05/10 10:23",
+   "details": "delivered, written to 1 terminal, postponed on 28/12 13:43",
    "measures": {}
   },
   {
@@ -218,7 +218,7 @@
    "description": "after the postponement, only a reminder at the prompt",
    "expected": "«You have 1 message…», no question",
    "outcome": "OK",
-   "details": "true\n[RootSpeak] You have 1 message from the administrator to confirm.\n[luca@be71fe8a78b3 ~]$ ",
+   "details": "true\n[RootSpeak] You have 1 message from the administrator to confirm.\n[luca@fd8a81d3b198 ~]$ ",
    "measures": {}
   },
   {
@@ -245,7 +245,7 @@
    "description": "confirmation recorded with date and channel",
    "expected": "«EPOCH terminal pts/N»",
    "outcome": "OK",
-   "details": "1791195815 terminal pts/7",
+   "details": "1798465435 terminal pts/7",
    "measures": {}
   },
   {
@@ -274,7 +274,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 1.002
+    "seconds": 1.001
    }
   },
   {
@@ -323,7 +323,7 @@
    "measures": {
     "delivered_at_kill": 3,
     "recipients": 67,
-    "seconds_recovery": 1.205
+    "seconds_recovery": 0.866
    }
   },
   {
@@ -343,7 +343,7 @@
    "outcome": "OK",
    "details": "copies left: 0; delivered before the revocation: 3; Message 4 revoked while sending: delivery stopped.",
    "measures": {
-    "seconds_waiting_revoke": 0.71
+    "seconds_waiting_revoke": 0.29
    }
   },
   {
@@ -354,7 +354,7 @@
    "outcome": "OK",
    "details": "67 deliveries recorded for 67 recipients, 67 distinct",
    "measures": {
-    "rspeak_list_during_sending": 15
+    "rspeak_list_during_sending": 14
    }
   },
   {
@@ -364,6 +364,15 @@
    "expected": "notice; state delivered; message still in the mailbox",
    "outcome": "OK",
    "details": "delivered, written to 1 terminal",
+   "measures": {}
+  },
+  {
+   "code": "F8",
+   "area": "Faults",
+   "description": "a message sent to root too, revoked and purged: nothing stays pending",
+   "expected": "no folder in sent/, no copy",
+   "outcome": "OK",
+   "details": "",
    "measures": {}
   },
   {
@@ -388,9 +397,9 @@
    "code": "G3",
    "area": "Security",
    "description": "forged confirmation with escapes and 500 bytes: rspeak status stays clean",
-   "expected": "no ESC in the output, at most 200 bytes read",
+   "expected": "no ESC in the output, at most 200 bytes read, channel shown as «?»",
    "outcome": "OK",
-   "details": "luca             confirmed on 01/01 00:00 (fake0000000000000000000000000000000000000000000000000000000000000000000000000",
+   "details": "luca             confirmed on 01/01 00:00 (?)",
    "measures": {}
   },
   {
@@ -426,7 +435,16 @@
    "description": "an event written by a user in the name of another: rspeak log flags it",
    "expected": "«[not trustworthy: written by UID 1003]»",
    "outcome": "OK",
-   "details": "2026-10-05 10:24:10  [not trustworthy: written by UID 1003] user anna: confirmed reading message 1 (desktop)",
+   "details": "2026-12-28 13:44:30  [not trustworthy: written by UID 1003] user anna: confirmed reading message 1 (desktop)",
+   "measures": {}
+  },
+  {
+   "code": "J4",
+   "area": "Log",
+   "description": "a value with a newline does not imitate another line of the log",
+   "expected": "one line, flagged as not trustworthy",
+   "outcome": "OK",
+   "details": "2026-12-28 13:44:31  [not trustworthy: written by UID 1003] x 2026-01-01 00:00:00 user anna: forged line",
    "measures": {}
   },
   {
@@ -471,7 +489,7 @@
    "description": "zsh: confirmation at login",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/15)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/15)",
    "measures": {}
   },
   {
@@ -491,7 +509,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 0.065
+    "seconds": 0.067
    }
   },
   {
@@ -500,7 +518,7 @@
    "description": "zsh: confirmation at the prompt",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/15)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/15)",
    "measures": {}
   },
   {
@@ -518,7 +536,7 @@
    "description": "fish: confirmation at login",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/16)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/16)",
    "measures": {}
   },
   {
@@ -538,7 +556,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 0.064
+    "seconds": 0.067
    }
   },
   {
@@ -547,7 +565,7 @@
    "description": "fish: confirmation at the prompt",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/16)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/16)",
    "measures": {}
   },
   {
@@ -574,7 +592,7 @@
    "description": "dash: confirmation at login",
    "expected": "confirmed (terminal)",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/17)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/17)",
    "measures": {}
   },
   {
@@ -601,7 +619,7 @@
    "description": "a user whose session is in Italian: header, question and answer in English, «y» confirms",
    "expected": "«Message from the administrator», «Do you confirm…? [y/N]», «Confirmed.»",
    "outcome": "OK",
-   "details": "confirmed on 05/10 10:24 (terminal pts/18)",
+   "details": "confirmed on 28/12 13:44 (terminal pts/18)",
    "measures": {}
   },
   {
@@ -612,8 +630,8 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 0.54,
-    "ms_per_recipient": 9.6
+    "seconds": 0.52,
+    "ms_per_recipient": 9.1
    }
   },
   {
@@ -624,7 +642,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 0.6
+    "seconds": 0.61
    }
   },
   {
@@ -635,7 +653,7 @@
    "outcome": "OK",
    "details": "",
    "measures": {
-    "seconds": 0.55
+    "seconds": 0.57
    }
   },
   {
@@ -671,7 +689,7 @@
    "description": "reinstalling (as an upgrade does): messages, configuration and hooks stay as they were",
    "expected": "message 1 still there, edited configuration kept, root:wheel 750, 2 hook lines",
    "outcome": "OK",
-   "details": "warning: rootspeak-0.2.1-1 is up to date -- reinstalling",
+   "details": "warning: rootspeak-0.2.2-1 is up to date -- reinstalling",
    "measures": {}
   },
   {

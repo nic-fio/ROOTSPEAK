@@ -4,11 +4,11 @@ The following NEW package is going to be installed:
 
 1 new package to install.
 
-Package download size:   272.0 KiB
+Package download size:   280.8 KiB
 
 Package install size change:
-              |       1.2 MiB  required by packages that will be installed
-     1.2 MiB  |  -      0 B    released by packages that will be removed
+              |       1.3 MiB  required by packages that will be installed
+     1.3 MiB  |  -      0 B    released by packages that will be removed
 
 Backend:  classic_rpmtrans
 Continue? [y/n/v/...? shows all options] (y): y

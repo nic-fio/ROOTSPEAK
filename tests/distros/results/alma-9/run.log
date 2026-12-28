@@ -1,8 +1,8 @@
-test machine: running (AlmaLinux 9.8 (Olive Jaguar))
+test machine: running (AlmaLinux 9.9 (Chartreuse Bobcat))
 
 a_access
   ok  A1  root sends a message
-  ok  A2  an administrator (sudo group) sends: rspeak re-runs itself with sudo  [{'seconds': 0.166}]
+  ok  A2  an administrator (sudo group) sends: rspeak re-runs itself with sudo  [{'seconds': 0.198}]
   ok  A3  an ordinary user cannot run rspeak
   ok  A4  an ordinary user cannot even open the help
 b_recipients
@@ -15,11 +15,11 @@ b_recipients
   ok  B7  group without members
 c_delivery
   ok  C1a  user logged out: the copy waits in the mailbox
-  ok  C1b  at login the message and the question appear before the first prompt  [{'seconds_from_login': 0.366}]
+  ok  C1b  at login the message and the question appear before the first prompt  [{'seconds_from_login': 0.353}]
   ok  C1c  confirmation at login
-  ok  C2a  user logged in: the text appears in their terminal  [{'seconds_send': 0.084, 'seconds_to_terminal': 0.135}]
+  ok  C2a  user logged in: the text appears in their terminal  [{'seconds_send': 0.043, 'seconds_to_terminal': 0.093}]
   ok  C2b  state after writing to the terminal
-  ok  C2c  pressing Enter the question appears  [{'seconds': 0.055}]
+  ok  C2c  pressing Enter the question appears  [{'seconds': 0.052}]
   ok  C3  ssh session without a terminal: it is not touched, the copy goes to the mailbox
   ok  C4a  two open sessions: the text appears in both
   ok  C4b  confirming in one session, the question in the other stops  [{'seconds': 0.952}]
@@ -38,11 +38,12 @@ e_expiry_revocation
 f_faults
   ok  F1  the copy for one user cannot be written: the others receive it
   ok  F2  fault fixed: the next command completes the delivery
-  ok  F3  rspeak send killed halfway (SIGKILL): the next command completes  [{'delivered_at_kill': 3, 'recipients': 68, 'seconds_recovery': 1.816}]
+  ok  F3  rspeak send killed halfway (SIGKILL): the next command completes  [{'delivered_at_kill': 3, 'recipients': 68, 'seconds_recovery': 1.183}]
   ok  F6  user's folder left owned by root by an interrupted sending: the delivery fixes it
-  ok  F7  rspeak revoke during a sending to many users: the sending stops and no copy stays  [{'seconds_waiting_revoke': 0.86}]
-  ok  F5  rspeak list repeated while rspeak send delivers: the recovery does not interfere  [{'rspeak_list_during_sending': 16}]
+  ok  F7  rspeak revoke during a sending to many users: the sending stops and no copy stays  [{'seconds_waiting_revoke': 0.21}]
+  ok  F5  rspeak list repeated while rspeak send delivers: the recovery does not interfere  [{'rspeak_list_during_sending': 19}]
   ok  F4  the confirmation cannot be written: the message stays and the user is told
+  ok  F8  a message sent to root too, revoked and purged: nothing stays pending
 g_security
   ok  G1  the mailbox is a link to /etc: root does not write there
   ok  G2  escape sequences in the text: they do not reach the terminal
@@ -52,6 +53,7 @@ j_log
   ok  J1  rspeak log: the history of the message
   ok  J2  the confirmation in the journal carries the user who wrote it (_UID)
   ok  J3  an event written by a user in the name of another: rspeak log flags it
+  ok  J4  a value with a newline does not imitate another line of the log
 t_tui
   ok  T1  rspeak without arguments as root: the list with the recipients in the three states
   ok  T2  detail: recipients and history from the log
@@ -60,12 +62,12 @@ k_shells
   ok  K1-zsh  zsh: at login the message and the question
   ok  K2-zsh  zsh: confirmation at login
   ok  K3-zsh  zsh: user logged in, the text appears in the terminal
-  ok  K4-zsh  zsh: pressing Enter the question appears  [{'seconds': 0.057}]
+  ok  K4-zsh  zsh: pressing Enter the question appears  [{'seconds': 0.062}]
   ok  K5-zsh  zsh: confirmation at the prompt
   ok  K1-fish  fish: at login the message and the question
   ok  K2-fish  fish: confirmation at login
   ok  K3-fish  fish: user logged in, the text appears in the terminal
-  ok  K4-fish  fish: pressing Enter the question appears  [{'seconds': 0.059}]
+  ok  K4-fish  fish: pressing Enter the question appears  [{'seconds': 0.06}]
   ok  K5-fish  fish: confirmation at the prompt
   ok  K1-ksh  ksh: at login the message and the question
   ok  K2-ksh  ksh: confirmation at login
@@ -75,9 +77,9 @@ k_shells
 l_language
   ok  L5  a user whose session is in Italian: header, question and answer in English, «y» confirms
 h_performance
-  ok  H1  sending to all (58 recipients)  [{'seconds': 0.7, 'ms_per_recipient': 12.1}]
-  ok  H2  rspeak list with 10 messages × 58 recipients  [{'seconds': 0.55}]
-  ok  H3  rspeak status of a message with 58 recipients  [{'seconds': 0.62}]
+  ok  H1  sending to all (58 recipients)  [{'seconds': 0.59, 'ms_per_recipient': 10.1}]
+  ok  H2  rspeak list with 10 messages × 58 recipients  [{'seconds': 0.68}]
+  ok  H3  rspeak status of a message with 58 recipients  [{'seconds': 0.38}]
 i_desktop
   --  I1  confirmation dialog in the graphical session
 p_packages
@@ -89,4 +91,4 @@ p_packages
   ok  P6  the package over an installation from the archive: it takes its place, keeps its settings and asks nothing (pacman: it refuses, and takes it after install.sh --uninstall)
   ok  P7  removing with dnf: the messages stay (only apt has purge)
 
-72 passed, 0 failed, 2 not tested out of 74; results in /opt/results
+74 passed, 0 failed, 2 not tested out of 76; results in /opt/results
