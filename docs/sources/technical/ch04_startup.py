@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, diamond, dl, fig, note, p, path, table, term, text, ul, warn
 
@@ -103,6 +103,10 @@ S3 = p(c("rspeak_init") + " in " + c("src/common.c") + " sets the working folder
      "sets it keeps their own permissions (scenario G4: “Permission denied” as soon as "
      + c("rspeak") + " is executed), and sudo removes it from the environment."),
     ("RSPEAK_TEST_TTY=file", "the “terminal” that " + c("rspeak send") + " writes to in test mode; empty: none."),
+    ("RSPEAK_ZSHRC=file", "the file where " + c("rspeak send") + " looks for the zsh hook line in test mode, instead "
+     "of the system zshrc."),
+    ("RSPEAK_TEST_SHELL=path", "in test mode, the login shell " + c("rspeak send") + " assumes for every recipient "
+     "when it checks for zsh users."),
     ("RSPEAK_BUILD=folder", "for the tests: the folder of the programs to test (for example " + c("build-san") + ")."),
 ])
 

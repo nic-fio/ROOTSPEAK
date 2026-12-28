@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, diamond, fig, flow, note, p, path, seq, table, term, text, ul, warn
 
@@ -92,7 +92,8 @@ PURGE = flow([("Duration", "90d, 12h, 30m", "dark"), ("Older?", "date of sending
 S3 = p(c("rspeak purge DURATION") + " deletes the messages sent more than " + c("DURATION") + " ago, together with the "
        "copies, confirmations and postponements in the mailboxes. The events stay in the journal.", lead=True) + PURGE + table(
     ["Step", "What"], [
-        ["duration", "a number followed by " + c("m") + ", " + c("h") + " or " + c("d") + "; otherwise “invalid duration: 7x (for example 90d, 12h, 30m)”"],
+        ["duration", "a number followed by " + c("m") + ", " + c("h") + " or " + c("d") + ", not so large that the seconds "
+         "cannot be computed (" + c("duration") + "); otherwise “invalid duration: 7x (for example 90d, 12h, 30m)”"],
         ["selection", "for each message: the sending date from " + c("msg") + " (or, if the file cannot be read, the "
          "modification date of the folder); a message with " + c("incomplete") + " is skipped"],
         ["lock", "non-blocking " + c("flock") + " on " + c("sent/ID/lock") + ": a send in progress is skipped"],

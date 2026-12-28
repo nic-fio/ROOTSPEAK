@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * rspeak: sending and managing messages. Reserved to administrators: it always
@@ -63,7 +63,8 @@ static const char *author(void)
 }
 
 /* Opens sent/ID/lock and takes the lock (exclusive); if nb and the lock is held,
- * returns -1. The descriptor is not passed to child processes. */
+ * returns -1. Child processes do not keep the descriptor: O_CLOEXEC closes it
+ * in the programs started, as_user in the children that act as the user. */
 static int take_lock(long long id, bool nb)
 {
 	char *p = in_msg_dir(id, "lock");
@@ -219,24 +220,29 @@ static bool remove_copies_all(long long id)
 }
 
 /* Removes the copies, confirmations and postponements of a message already moved
- * to sent/.deleting-ID, then its folder. Can be repeated. */
+ * to sent/.deleting-ID, then its folder. Can be repeated: if a mailbox cannot be
+ * reached the folder stays, and the next rspeak command tries again. */
 static void remove_folder(const char *dir, long long id)
 {
 	char *p = xasprintf("%s/recipients", dir);
 	buf_t b = {0};
 	DIR *d;
+	bool all = true;
 
 	if (read_file(p, 1 << 22, true, &b) == 0)
 		for (char *s = strtok(b.s ? b.s : empty_f, " \t\n"); s; s = strtok(NULL, " \t\n")) {
 			user_t u;
 
 			if (user_find(s, &u)) {
-				remove_copies(&u, id);
+				if (!remove_copies(&u, id))
+					all = false;
 				user_free(&u);
 			}
 		}
 	buf_free(&b);
 	free(p);
+	if (!all)
+		return;
 	/* the folder contains only root's files */
 	if ((d = opendir(dir))) {
 		struct dirent *e;
@@ -400,23 +406,67 @@ static void resolve_recipients(const char *to, strv_t *out)
 	strv_sort(out);
 }
 
+/* The zsh hook is a line in the system zshrc, which a package may leave to the
+ * administrator (rootspeak-setup hooks-on): without it a zsh user gets no
+ * question at the prompt, so the send says so. In test mode RSPEAK_ZSHRC is that
+ * file and RSPEAK_TEST_SHELL, if set, the login shell of every recipient. */
+static void warn_zsh_hook(const strv_t *dest)
+{
+	const char *path = is_folder("/etc/zsh") ? "/etc/zsh/zshrc" : "/etc/zshrc";
+	const char *test_shell = NULL, *v;
+	bool zsh = false;
+	buf_t b = {0};
+
+	if (rspeak_test) {
+		if ((v = getenv("RSPEAK_ZSHRC")) && *v)
+			path = v;
+		if ((v = getenv("RSPEAK_TEST_SHELL")) && *v)
+			test_shell = v;
+	}
+	for (size_t k = 0; k < dest->n && !zsh; k++) {
+		struct passwd *pw = getpwnam(dest->v[k]);
+		const char *sh = test_shell ? test_shell : pw && pw->pw_shell ? pw->pw_shell : "";
+		const char *slash = strrchr(sh, '/');
+
+		zsh = !strcmp(slash ? slash + 1 : sh, "zsh");
+	}
+	if (!zsh)
+		return;
+	/* short lines, to fit the window of the TUI */
+	if (read_file(path, 1 << 20, false, &b) < 0 || !b.s || !strstr(b.s, "# RootSpeak hook"))
+		notice("zsh hook off, zsh users may miss the message. Run:\n  sudo %s/rootspeak-setup hooks-on", LIBDIR);
+	buf_free(&b);
+}
+
 /* ---- sending ---- */
+
+/* A duration (90d, 12h, 30m) in seconds; false if it is not one, or if it is
+ * too long to be computed. */
+static bool duration(const char *s, long long *sec)
+{
+	size_t n = strlen(s);
+	long long v, unit;
+	char *num;
+	bool ok;
+
+	if (n < 2 || !strchr("mhd", s[n - 1]))
+		return false;
+	unit = s[n - 1] == 'm' ? 60 : s[n - 1] == 'h' ? 3600 : 86400;
+	num = xstrdup(s);
+	num[n - 1] = '\0';
+	ok = read_number(num, &v) && v <= LLONG_MAX / 2 / unit;
+	free(num);
+	if (ok)
+		*sec = v * unit;
+	return ok;
+}
 
 static long long expiry_from(const char *s)
 {
-	size_t n = strlen(s);
-	long long v;
+	long long sec, v;
 
-	if (n >= 2 && strchr("mhd", s[n - 1])) {
-		char *num = xstrdup(s);
-
-		num[n - 1] = '\0';
-		if (read_number(num, &v)) {
-			free(num);
-			return (long long)now() + v * (s[n - 1] == 'm' ? 60 : s[n - 1] == 'h' ? 3600 : 86400);
-		}
-		free(num);
-	}
+	if (duration(s, &sec))
+		return (long long)now() + sec;
 	/* date and time: parsed by date -d, as in the prototype */
 	{
 		int p[2];
@@ -657,9 +707,15 @@ void cmd_send(int argc, char **argv)
 			continue;
 		}
 		user_terminals(u.uid, &term);
-		for (size_t t = 0; t < term.n; t++)
-			if (write_terminal(term.v[t], u.uid, out.s, out.n))
-				nterm++;
+		{
+			/* for all the user's terminals together: thousands of
+			 * stopped ones must not hold back the other recipients */
+			long long limit = now_ms() + 3000;
+
+			for (size_t t = 0; t < term.n; t++)
+				if (write_terminal(term.v[t], u.uid, out.s, out.n, limit))
+					nterm++;
+		}
 		strv_free(&term);
 		wake_agent(&u);
 		record_delivery(id, u.name, nterm);
@@ -682,6 +738,7 @@ void cmd_send(int argc, char **argv)
 			buf_printf(&l, " %s", non.v[k]);
 		printf("Message %lld delivered to %zu of %zu recipients.", id, dest.n - (size_t)failed, dest.n);
 		putchar('\n');
+		warn_zsh_hook(&dest);
 		die("message %lld not delivered to:%s (see the log; the next rspeak command will retry)", id, l.s);
 	}
 	/* copies and deliveries on disk before removing the mark: while it is there,
@@ -698,6 +755,7 @@ void cmd_send(int argc, char **argv)
 	else
 		printf("Message %lld sent to %zu users.", id, dest.n);
 	putchar('\n');
+	warn_zsh_hook(&dest);
 	close(lock);
 	free(users);
 	free(dir);
@@ -1197,24 +1255,15 @@ void cmd_count_recipients(const char *to)
 
 void cmd_purge(const char *dur)
 {
-	long long n, sec, limit;
+	long long sec, limit;
 	char *sd = sent_dir();
 	strv_t ids = {0};
-	int removed = 0;
-	size_t l;
+	int removed = 0, waiting = 0;
 
 	if (!dur || !*dur)
 		die("%s", "missing duration, for example 90d");
-	l = strlen(dur);
-	{
-		char *num = xstrdup(dur);
-
-		num[l - 1] = '\0';
-		if (l < 2 || !strchr("mhd", dur[l - 1]) || !read_number(num, &n))
-			die("invalid duration: %s (for example 90d, 12h, 30m)", dur);
-		free(num);
-	}
-	sec = n * (dur[l - 1] == 'm' ? 60 : dur[l - 1] == 'h' ? 3600 : 86400);
+	if (!duration(dur, &sec))
+		die("invalid duration: %s (for example 90d, 12h, 30m)", dur);
 	limit = (long long)now() - sec;
 	list_numbers(sd, &ids);
 	for (size_t i = 0; i < ids.n; i++) {
@@ -1253,6 +1302,8 @@ void cmd_purge(const char *dur)
 			close(lock);
 			event("DELETED", id, "", "", dur, author());
 			remove_folder(new_item, id);
+			if (is_folder(new_item))
+				waiting++;
 			removed++;
 		} else {
 			close(lock);
@@ -1267,12 +1318,15 @@ void cmd_purge(const char *dur)
 	else
 		printf("Deleted %d messages older than %s.", removed, dur);
 	putchar('\n');
+	if (waiting)
+		notice("some copies could not be removed from the mailboxes: the next rspeak command will retry");
 	strv_free(&ids);
 	free(sd);
 }
 
 /* ---- history from the journal ---- */
 
+/* The value of a field on one line (one_line): anyone can write events. */
 static char *field(sd_journal *j, const char *name)
 {
 	const void *d;
@@ -1280,13 +1334,7 @@ static char *field(sd_journal *j, const char *name)
 
 	if (sd_journal_get_data(j, name, &d, &l) < 0 || l <= k)
 		return xstrdup("");
-	{
-		char *s = xmalloc(l - k);
-
-		memcpy(s, (const char *)d + k + 1, l - k - 1);
-		s[l - k - 1] = '\0';
-		return s;
-	}
+	return one_line((const char *)d + k + 1, l - k - 1);
 }
 
 /* The events with RSPEAK_MESSAGE=ID from the date of the send (a reset message store

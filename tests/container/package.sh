@@ -1,6 +1,6 @@
 #!/bin/sh
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Installs, reinstalls and removes the RootSpeak package of this distribution
 # with its package manager, from the folder of tools/release.sh, as an

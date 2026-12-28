@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Real-world tests in a test machine (container with systemd, without root):
 # builds the image if it is missing, starts the machine, builds and installs

@@ -176,8 +176,8 @@ make                      # builds in build/
 | [`docs/User Manual.html`](docs/User%20Manual.html) | The administrators who use RootSpeak |
 | [`docs/Technical Manual.html`](docs/Technical%20Manual.html) | Whoever develops RootSpeak: architecture, message store, security, tests |
 | [`docs/decisions-and-history.md`](docs/decisions-and-history.md) | Why RootSpeak is the way it is |
-| [`LICENSE.md`](LICENSE.md) | The PolyForm Noncommercial License 1.0.0 (`LICENSE-0.2.1`, `LICENSE-0.2.0`: the licences of the earlier versions) |
-| [`NOTICE.md`](NOTICE.md) | The required notice, earlier licences, third-party components |
+| [`LICENSE.md`](LICENSE.md) | The GNU General Public License version 2 (`LICENSE-PolyForm-Noncommercial-1.0.0`, `LICENSE-0.2.1`, `LICENSE-0.2.0`: the licences of the earlier versions) |
+| [`NOTICE.md`](NOTICE.md) | Copyright, earlier licences, third-party components |
 | [`logos/rootspeak-logo.png`](logos/rootspeak-logo.png) | The RootSpeak logo (the logo files are in `logos/`) |
 | [`CLAUDE.md`](CLAUDE.md) | Working agreements and decisions not to reopen |
 | `rspeak --help` | The built-in help, in tabs |
@@ -204,18 +204,16 @@ rspeak revoke 12
 
 ## Licence
 
-Copyright (c) 2026 Nicola Fiorillo. RootSpeak is **free for any
-noncommercial use**: personal use, study, hobby projects, and use by
-noncommercial organisations such as schools, charities and public bodies. Its
-source code is published under the
-[PolyForm Noncommercial License 1.0.0](LICENSE.md), which covers the current
-version, 0.2.1, too. For **commercial use**, including use at work inside a company, open an
-[issue](https://github.com/nic-fio/ROOTSPEAK/issues). [NOTICE.md](NOTICE.md) has the required notice and
-the third-party components (none embedded).
+Copyright (c) 2026 Nicola Fiorillo. RootSpeak is **free software**: you can
+redistribute it and/or modify it under the terms of the
+[GNU General Public License](LICENSE.md), version 2 or (at your option) any
+later version (GPL-2.0-or-later). It comes with no warranty.
+[NOTICE.md](NOTICE.md) has the third-party components (none embedded).
 
-Whoever has a copy of version 0.2.1 or of an earlier version may use it, at
-their choice, under the licence it was released with or under the PolyForm
-Noncommercial License 1.0.0. The earlier licences:
+The GPL applies from version 0.2.2 on. Whoever has a copy of version 0.2.1 or
+of an earlier version may use it under the licences it was received with:
 
+- PolyForm Noncommercial License 1.0.0
+  ([LICENSE-PolyForm-Noncommercial-1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0));
 - version 0.2.1: RootSpeak Source-Available Licence ([LICENSE-0.2.1](LICENSE-0.2.1));
 - version 0.2.0: RootSpeak Freeware Licence ([LICENSE-0.2.0](LICENSE-0.2.0)).

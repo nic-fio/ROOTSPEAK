@@ -6,7 +6,7 @@
   <name>RootSpeak</name>
   <summary>Messages from the administrators, with read confirmation</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>PolyForm-Noncommercial-1.0.0</project_license>
+  <project_license>GPL-2.0-or-later</project_license>
   <developer id="it.nicfio">
     <name>Nicola Fiorillo</name>
   </developer>
@@ -16,8 +16,9 @@
     <p>Administrators use the rspeak command; users get the messages automatically.</p>
   </description>
   <icon type="stock">rootspeak</icon>
-  <url type="homepage">https://rootspeak.nicfio.it/</url>
-  <url type="contact">mailto:rootspeak@nicfio.it</url>
+  <url type="homepage">https://nic-fio.github.io/ROOTSPEAK/</url>
+  <url type="bugtracker">https://github.com/nic-fio/ROOTSPEAK/issues</url>
+  <url type="contact">https://github.com/nic-fio/ROOTSPEAK/issues</url>
   <categories>
     <category>System</category>
   </categories>

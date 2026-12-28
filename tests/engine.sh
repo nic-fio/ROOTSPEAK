@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Engine tests: sending, mailbox, confirmations, in test mode (no root, on a
 # temporary message store). Usage: tests/engine.sh [-v]   (-v shows the output)
@@ -12,7 +12,7 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 VERBOSE=${1:-}
 BASE=$(mktemp -d)
 trap 'chmod -R u+w "$BASE" 2>/dev/null; rm -rf "$BASE"' EXIT
-export RSPEAK_TEST=1 RSPEAK_CONF=/dev/null RSPEAK_TEST_TTY=
+export RSPEAK_TEST=1 RSPEAK_CONF=/dev/null RSPEAK_TEST_TTY= RSPEAK_TEST_SHELL=/bin/sh
 B=${RSPEAK_BUILD:-$ROOT/build}
 [ -x "$B/rspeak" ] && [ -x "$B/unit-tests" ] || { echo "$B is missing: run make and make build/unit-tests" >&2; exit 1; }
 export RSPEAK_LIB=$B
@@ -186,6 +186,17 @@ check "expired: delivered, not confirmed" '[ "$(state_of 1 "$U")" = "delivered, 
 
 # ---- 4. expiry: questions and dialogs close, a late confirmation does not count ----
 
+# whoever reads can write anything into their own confirmation
+fresh forged
+send "test"
+printf '%s desktop) and all the others\n' "$(date +%s)" >"$D/acks/1"
+out=$("$RSPEAK" status 1)
+check "forged channel in a confirmation: shown as «?»" '[[ $out == *"confirmed on"*"(?)"* && $out != *"all the others"* ]]'
+printf '%s terminal \302\302\233\23331m\n' "$(date +%s)" >"$D/acks/1"
+out=$("$RSPEAK" status 1)
+check "forged channel with C1 bytes: shown as «?», no C1 in the output" \
+	'[[ $out == *"(?)"* ]] && ! LC_ALL=C grep -q "$(printf "\302\233")" <<<"$out"'
+
 echo "4. expiry"
 fresh expire-during
 send --expires 1m "expires during the question"
@@ -241,6 +252,13 @@ check "rspeak purge: an incomplete or running send is not touched" '[ -d "$RSPEA
 wait
 out=$("$RSPEAK" purge 7x 2>&1)
 check "rspeak purge: invalid duration refused" '[[ $out == *"invalid duration"* ]]'
+# 2·10^14 days overflow the seconds: computed, they would put the limit far in the future
+send "kept"
+out=$("$RSPEAK" purge 200000000000000d 2>&1); rc=$?
+check "rspeak purge: a duration too long is refused, nothing is deleted" \
+	'[ $rc -ne 0 ] && [[ $out == *"invalid duration"* ]] && [ -d "$RSPEAK_VAR/sent/3" ] && [ -e "$D/inbox/3" ]'
+out=$("$RSPEAK" send --to "$U" --expires 200000000000000d "x" 2>&1); rc=$?
+check "rspeak send: an expiry too long is refused as invalid" '[ $rc -ne 0 ] && [[ $out == *"invalid expiry"* ]]'
 
 # ---- 7. desktop agent: woken only when it is ready ----
 # Needs a graphical session of the user running the tests (without one the
@@ -402,6 +420,27 @@ out=$("$RSPEAK" list extra 2>&1); rc=$?
 check "list takes no argument" '[ $rc -ne 0 ] && [[ $out == *"too many arguments for list: extra"* ]]'
 out=$("$RSPEAK" revoke 1 2 2>&1); rc=$?
 check "revoke with two numbers: refused, the message is not revoked" '[ $rc -ne 0 ] && [ ! -e "$RSPEAK_VAR/sent/1/revoked" ]'
+
+# ---- 12. the zsh hook ----
+
+echo "12. zsh hook"
+fresh zsh
+zshrc=$BASE/zshrc
+printf '# system zshrc\n' >"$zshrc"
+# send with the given login shell of the recipients; stderr in $err
+zsend() { out=$(RSPEAK_ZSHRC=$zshrc RSPEAK_TEST_SHELL=$1 "$RSPEAK" send --to "$U" "test" 2>"$BASE/err"); rc=$?; err=$(cat "$BASE/err"); }
+zsend /usr/bin/zsh
+check "zsh recipient, hook off: warning on stderr with the command, exit code 0" \
+	'[ $rc -eq 0 ] && [[ $out == "Message 1 sent to 1 user." ]] && [[ $err == "rspeak: zsh hook off"*"sudo "*"/rootspeak-setup hooks-on" ]]'
+echo ". /x/rootspeak.zsh  # RootSpeak hook" >>"$zshrc"
+zsend /bin/zsh
+check "zsh recipient, hook on: no warning" '[ $rc -eq 0 ] && [ -z "$err" ]'
+printf '# system zshrc\n' >"$zshrc"
+zsend /bin/bash
+check "no zsh recipient: no warning" '[ $rc -eq 0 ] && [ -z "$err" ]'
+rm -f "$zshrc"
+zsend /bin/zsh
+check "zsh recipient, no zshrc: warning" '[ $rc -eq 0 ] && [[ $err == *"hooks-on" ]]'
 
 echo
 if [ $fails -eq 0 ]; then echo "OK: $total checks"; else echo "FAILED: $fails of $total"; fi

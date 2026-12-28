@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Common utilities: environment, errors, memory, growing texts, files. */
@@ -15,10 +15,6 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
-
-#ifndef LIBDIR
-#define LIBDIR "/usr/local/lib/rootspeak"
-#endif
 
 const char *rspeak_var = "/var/lib/rootspeak";
 const char *rspeak_libdir = LIBDIR;
@@ -417,6 +413,14 @@ int list_numbers(const char *dir, strv_t *out)
 }
 
 /* ---- time ---- */
+
+long long now_ms(void)
+{
+	struct timespec ts;
+
+	clock_gettime(CLOCK_MONOTONIC, &ts);
+	return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
 
 time_t now(void)
 {

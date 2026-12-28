@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Parts shared by rspeak (administrator, root) and rootspeak-user (user). */
@@ -16,7 +16,7 @@
 #include <sys/types.h>
 #include <time.h>
 
-#define RSPEAK_VERSION "0.2.1"
+#define RSPEAK_VERSION "0.2.2"
 
 /* Maximum length of a message's text, in bytes: the desktop dialog
  * receives it as a zenity argument, and Linux does not accept an
@@ -25,6 +25,11 @@
 /* A saved message (header plus text) never exceeds this
  * size: whoever reads a larger file rejects it. */
 #define RSPEAK_MAX_MSG (RSPEAK_MAX_BYTES + 8192)
+
+/* Where the helpers are installed: LIBDIR from the Makefile. */
+#ifndef LIBDIR
+#define LIBDIR "/usr/local/lib/rootspeak"
+#endif
 
 #define ATTR_PRINTF(a, b) __attribute__((format(printf, a, b)))
 #define ATTR_NORETURN __attribute__((noreturn))
@@ -106,6 +111,8 @@ bool read_number(const char *s, long long *out);
 /* ---- time ---- */
 
 time_t now(void);
+/* Monotonic clock, in milliseconds: for time limits. */
+long long now_ms(void);
 /* «29/09 22:15» */
 void short_date(time_t t, char out[32]);
 

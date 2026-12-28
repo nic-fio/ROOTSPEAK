@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 """Helpers shared by the chapters of the user manual (not a chapter: the generator
 loads only the chNN_*.py files).

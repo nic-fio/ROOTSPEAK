@@ -1,10 +1,11 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Users, and root actions performed with a user's identity (instead of runuser). */
 #include "user.h"
 
+#include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <grp.h>
@@ -56,12 +57,24 @@ void user_free(user_t *u)
 	memset(u, 0, sizeof *u);
 }
 
-static long long now_ms(void)
+/* Closes every descriptor except 0, 1 and 2. The child does not exec, so
+ * O_CLOEXEC does nothing: without this, a child stuck in the user's folder
+ * would keep the lock of the sending after rspeak has ended. */
+static bool close_inherited(void)
 {
-	struct timespec ts;
+	DIR *d = opendir("/proc/self/fd");
+	struct dirent *e;
 
-	clock_gettime(CLOCK_MONOTONIC, &ts);
-	return (long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+	if (!d)
+		return false;
+	while ((e = readdir(d))) {
+		long long fd;
+
+		if (read_number(e->d_name, &fd) && fd > 2 && fd != dirfd(d))
+			close((int)fd);
+	}
+	closedir(d);
+	return true;
 }
 
 static void child(const user_t *u, as_user_fn fn, void *arg, int in, int out)
@@ -69,6 +82,8 @@ static void child(const user_t *u, as_user_fn fn, void *arg, int in, int out)
 	int nul = open("/dev/null", O_RDWR | O_CLOEXEC);
 
 	if (nul < 0 || dup2(in >= 0 ? in : nul, 0) < 0 || dup2(out >= 0 ? out : nul, 1) < 0 || dup2(nul, 2) < 0)
+		_exit(126);
+	if (!close_inherited())
 		_exit(126);
 	if (geteuid() == 0 && !rspeak_test) {
 		/* the user's full identity: supplementary groups, then group, then user */
@@ -90,15 +105,56 @@ static void child(const user_t *u, as_user_fn fn, void *arg, int in, int out)
 	}
 }
 
+/* Users whose child ran out of time: their mailbox is not tried again for a
+ * minute, or the time limit would be paid once per message (they can stop the
+ * children that act as them, or block them with a file system of their own).
+ * pid: a child abandoned because not even SIGKILL ended it, otherwise 0; when it
+ * ends, the user is tried again at once. */
+static struct {
+	pid_t pid;
+	uid_t uid;
+	long long until;
+} stuck[64];
+
+static bool is_stuck(uid_t uid)
+{
+	bool r = false;
+
+	for (size_t i = 0; i < sizeof stuck / sizeof stuck[0]; i++) {
+		if (stuck[i].pid > 0 && waitpid(stuck[i].pid, NULL, WNOHANG) == stuck[i].pid) {
+			stuck[i].pid = 0;
+			stuck[i].until = 0;
+		}
+		if (stuck[i].until > now_ms() && stuck[i].uid == uid)
+			r = true;
+	}
+	return r;
+}
+
+static void set_stuck(uid_t uid, pid_t pid)
+{
+	size_t k = 0;
+
+	for (size_t i = 0; i < sizeof stuck / sizeof stuck[0]; i++)
+		if (stuck[i].until < stuck[k].until)
+			k = i;
+	stuck[k].pid = pid;
+	stuck[k].uid = uid;
+	stuck[k].until = now_ms() + 60000;
+}
+
 int as_user(const user_t *u, as_user_fn fn, void *arg, const buf_t *in, buf_t *out, size_t max,
 		int seconds)
 {
 	int pin[2] = {-1, -1}, pout[2] = {-1, -1}, state;
 	size_t written = 0;
 	long long expiry = now_ms() + (long long)seconds * 1000;
+	long long killed = 0;
 	bool expired = false;
 	pid_t pid;
 
+	if (is_stuck(u->uid))
+		return -1;
 	if (in && pipe2(pin, O_CLOEXEC) < 0)
 		return -1;
 	if (pipe2(pout, O_CLOEXEC) < 0) {
@@ -177,24 +233,33 @@ int as_user(const user_t *u, as_user_fn fn, void *arg, const buf_t *in, buf_t *o
 		close(pin[1]);
 	close(pout[0]);
 	/* Even after its output has ended the child has a time limit: the user
-	 * could stop it (same UID), and rspeak must not hang. */
+	 * could stop it (same UID), and rspeak must not hang. SIGKILL has no effect
+	 * on a child stuck in the kernel (a FUSE file system mounted by the user in
+	 * their own mailbox): a second after it, the child is abandoned. */
 	for (;;) {
 		pid_t w;
 
-		if (expired)
+		if (expired && !killed) {
 			kill(pid, SIGKILL);
-		w = waitpid(pid, &state, expired ? 0 : WNOHANG);
+			killed = now_ms();
+		}
+		w = waitpid(pid, &state, WNOHANG);
 		if (w == pid)
 			break;
 		if (w < 0 && errno != EINTR)
 			return -1;
 		if (w == 0) {
+			if (killed && now_ms() >= killed + 1000) {
+				set_stuck(u->uid, pid);
+				return -1;
+			}
 			if (now_ms() >= expiry)
 				expired = true;
-			else
-				poll(NULL, 0, 10);
+			poll(NULL, 0, 10);
 		}
 	}
+	if (expired)
+		set_stuck(u->uid, 0);
 	if (expired || !WIFEXITED(state))
 		return -1;
 	return WEXITSTATUS(state) == 126 ? -1 : WEXITSTATUS(state);

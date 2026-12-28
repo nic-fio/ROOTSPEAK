@@ -1,17 +1,17 @@
 # Copyright and third-party components
 
-Required Notice: Copyright (c) 2026 Nicola Fiorillo (https://nicfio.it)
+Copyright (c) 2026 Nicola Fiorillo (https://nicfio.it)
 
-RootSpeak - Advanced Messaging System for Linux - is released under the
-**PolyForm Noncommercial License 1.0.0**, the current version 0.2.1 included.
-See [LICENSE.md](LICENSE.md). It is free for any noncommercial use; for commercial use open an issue at
-<https://github.com/nic-fio/ROOTSPEAK/issues>. The source code is published so that anyone can
-check what RootSpeak does on their machines.
+RootSpeak - Advanced Messaging System for Linux - is free software, released
+under the **GNU General Public License, version 2 or (at your option) any later
+version** (GPL-2.0-or-later). See [LICENSE.md](LICENSE.md). It comes with no
+warranty.
 
-Whoever has a copy of version 0.2.1 or of an earlier version may use it, at
-their choice, under the licence it was released with or under the PolyForm
-Noncommercial License 1.0.0. The earlier licences:
+The GPL applies from version 0.2.2 on. Whoever has a copy of version 0.2.1 or
+of an earlier version may use it under the licences it was received with:
 
+- PolyForm Noncommercial License 1.0.0
+  ([LICENSE-PolyForm-Noncommercial-1.0.0](LICENSE-PolyForm-Noncommercial-1.0.0));
 - version 0.2.1: RootSpeak Source-Available Licence ([LICENSE-0.2.1](LICENSE-0.2.1));
 - version 0.2.0: RootSpeak Freeware Licence ([LICENSE-0.2.0](LICENSE-0.2.0)).
 

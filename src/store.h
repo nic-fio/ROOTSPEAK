@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Operations on the users' mailboxes, run with their identity, and writing
@@ -18,8 +18,9 @@ bool deliver_copy(const user_t *u, long long id, const buf_t *msg);
 bool remove_copy(const user_t *u, long long id);
 /* Removes the postponements (reminder); true if none remain. */
 bool clear_postponements(const user_t *u, long long id);
-/* Removes copy, read mark, confirmation and postponements (deletion). */
-void remove_copies(const user_t *u, long long id);
+/* Removes copy, read mark, confirmation and postponements (deletion); true if
+ * none remain (root never has a copy: as_user does not act as root). */
+bool remove_copies(const user_t *u, long long id);
 
 /* A user's confirmations and postponements for the given messages (read as the user,
  * at most 200 bytes per confirmation, cleaned). */
@@ -39,9 +40,9 @@ const mailbox_item_t *mailbox_item(const mailbox_t *c, long long id);
 void mailbox_free(mailbox_t *c);
 
 /* Writes txt to terminal t only if, once opened, it is a terminal that
- * belongs to uid (the name /dev/pts/N does not identify a session); at most
- * 3 seconds. */
-bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n);
+ * belongs to uid (the name /dev/pts/N does not identify a session); waits for a
+ * stopped terminal until limit (now_ms), and tries at least once after it. */
+bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n, long long limit);
 /* Wakes up the user's desktop agent, or starts one. */
 void wake_agent(const user_t *u);
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, desktop_results, distro_results, fig, note, p, test_results, table, term, text, ul, warn, zone
 
@@ -48,13 +48,14 @@ S2 = p(c("tests/engine.sh") + " tests the engine in test mode, without root, on 
         ["3. states", c("--level") + " rejected; delivered after sending; no level in the message; postponement "
          "shown as a detail and not asked again at once; confirmed at the next login; " + c("rspeak list")
          + " with the recipients in the three states and no invented state; expired shown as “delivered, not "
-         "confirmed (expired)”"],
+         "confirmed (expired)”; a forged channel in a confirmation is shown as “?”"],
         ["4. expiry", "the question stops if the message expires while it is open, no confirmation recorded; a "
          "confirmation timed after the expiry of the reference copy is not valid and is not counted"],
         ["5. configuration", "the file is not executed as code; valid values read, invalid, unknown, zero and "
          "negative values ignored; the message declares " + c("format: 1")],
         ["6. purge", c("rspeak purge 7d") + " deletes a message from 10 days ago with its copies and confirmations, "
-         "keeps the recent one and incomplete or in-progress sendings, rejects an invalid duration"],
+         "keeps the recent one and incomplete or in-progress sendings, rejects an invalid duration and one so large that "
+         "it overflows, also in " + c("--expires")],
         ["7. agent", "PID written to " + c("rootspeak-agent.ready") + " when it is ready; the wake-up signal to that PID "
          "does not kill it; the file disappears on exit (only with a graphical session, otherwise skipped)"],
         ["8. English only", "whatever the language of the session, header, question, " + c("rspeak status")
@@ -70,11 +71,13 @@ S2 = p(c("tests/engine.sh") + " tests the engine in test mode, without root, on 
          "those who have confirmed are not reminded, and the command says so; a revoked message cannot be reminded"],
         ["11. arguments", "an extra argument is an error and nothing is done (" + c("remind 1 1") + ", "
          + c("list extra") + ", " + c("revoke 1 2") + ")"],
+        ["12. zsh hook", c("rspeak send") + " warns about a zsh recipient when the hook line is missing, and only then; "
+         "the exit code does not change"],
     ], "«TAB» — The groups of tests/engine.sh") + \
     p("At the end " + c("tests/engine.sh") + " writes " + c("tests/results/engine.json") + " with date, commit, "
       "fingerprint and counts; " + c("tools/check-docs.py") + " fails if that fingerprint is not the one of the "
       "current code. " + c("tests/unit-tests.c") + " (" + c("make unit") + ") tests the internal parts one by one: "
-      "text cleaning, messages, configuration, event texts.")
+      "text cleaning (with invalid UTF-8), messages, configuration, event texts, channel and journal values.")
 
 S3 = p(c("tests/container/run.sh") + " tests RootSpeak <b>for real</b> in an isolated test machine: a Debian 13 "
        "container with systemd running (logind, sshd), without root on the host system. RootSpeak is built there "
@@ -100,7 +103,7 @@ S3 = p(c("tests/container/run.sh") + " tests RootSpeak <b>for real</b> in an iso
         ["G. Security", "mailbox turned into a link to " + c("/etc") + "; escape sequences; forged "
          "confirmation; " + c("RSPEAK_TEST") + " from an ordinary user"],
         ["J. Log", c("rspeak log") + " rebuilds the history; the confirmation carries the " + c("_UID") + " of whoever "
-         "wrote it; a fake event written by a user is flagged"],
+         "wrote it; a fake event written by a user is flagged and a newline in it does not make a second line"],
         ["T. TUI", c("rspeak") + " on its own as root: list with the recipients in the three states, detail and "
          "history, exit"],
         ["K. Shells", "zsh, fish, ksh and dash: question at login; text on sending; question at the prompt in zsh "

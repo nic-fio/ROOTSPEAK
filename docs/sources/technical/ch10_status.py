@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, diamond, fig, note, p, path, seq, table, term, text, ul
 
@@ -43,7 +43,9 @@ S1 = p("A recipient's state is not written anywhere: " + c("recipient_state") + 
     ["valid confirmation", "confirmed", "“confirmed on 01/10 17:10 (terminal pts/2)”"],
 ], "«TAB» — The state deduced from the files") + ul([
     "The date of the confirmation is the number before the space in " + c("acks/ID") + " (0 if it is not a number); "
-    "the rest of the line is the channel, stored as it is shown (“terminal pts/2”, “desktop”; " + c("channel_text") + ").",
+    "the rest of the line is the channel, stored as it is shown (“terminal pts/2”, “desktop”). The user can write "
+    "anything there: " + c("channel_text") + " shows only “desktop”, “terminal” and “terminal NAME” (letters, digits, "
+    "/, at most 32), and “?” for the rest.",
     "A confirmation with the same date as the revocation counts; one from the second after does not ("
     + c("tests/engine.sh") + ", group 9).",
     "A recipient is in <b>exactly one</b> of the three states: the function returns a value of " + c("state_e")

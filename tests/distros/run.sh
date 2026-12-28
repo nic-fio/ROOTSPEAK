@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Compatibility tests on the distributions of tests/distros/list, on the test
 # server (so as not to load the PC): for each distribution a test machine

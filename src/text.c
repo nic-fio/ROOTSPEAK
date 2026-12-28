@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Text cleaning, message format, configuration. */
@@ -15,7 +15,9 @@
  * works by lines:
  *   1. CSI sequences «ESC [ digits ; ? … final» and OSC «ESC ] … BEL» (in the line);
  *   2. C0 characters except tab and newline, and DEL;
- *   3. C1 characters in UTF-8 (C2 80 … C2 9F). */
+ *   3. C1 characters in UTF-8 (C2 80 … C2 9F) removed, and every byte that is
+ *      not valid UTF-8 replaced with «?». The output is made only of whole
+ *      valid characters, so what is removed cannot leave a new C1 behind. */
 
 static void strip_sequences_line(const unsigned char *s, size_t n, buf_t *out)
 {
@@ -53,6 +55,43 @@ static void strip_sequences_line(const unsigned char *s, size_t n, buf_t *out)
 	buf_free(&a);
 }
 
+/* Length of the valid UTF-8 character at the start of s (n bytes), 0 if there is none. */
+static size_t utf8_char(const unsigned char *s, size_t n)
+{
+	size_t len = s[0] < 0x80 ? 1 : s[0] >= 0xc2 && s[0] <= 0xdf ? 2 : (s[0] & 0xf0) == 0xe0 ? 3 : s[0] >= 0xf0 && s[0] <= 0xf4 ? 4 : 0;
+
+	if (!len || len > n)
+		return 0;
+	for (size_t i = 1; i < len; i++)
+		if ((s[i] & 0xc0) != 0x80)
+			return 0;
+	/* overlong forms, surrogates, beyond U+10FFFF */
+	if ((s[0] == 0xe0 && s[1] < 0xa0) || (s[0] == 0xed && s[1] > 0x9f) || (s[0] == 0xf0 && s[1] < 0x90) ||
+	    (s[0] == 0xf4 && s[1] > 0x8f))
+		return 0;
+	return len;
+}
+
+char *one_line(const char *v, size_t len)
+{
+	buf_t b = {0};
+	char *s;
+	size_t n = 0;
+
+	/* cleaned first: a character removed between two spaces would leave them together */
+	clean_text(v, len, &b);
+	s = xmalloc(b.n + 1);
+	for (size_t i = 0; i < b.n; i++) {
+		char c = b.s[i] == '\t' || b.s[i] == '\n' ? ' ' : b.s[i];
+
+		if (c != ' ' || !n || s[n - 1] != ' ')
+			s[n++] = c;
+	}
+	s[n] = '\0';
+	buf_free(&b);
+	return s;
+}
+
 void clean_text(const char *in, size_t n, buf_t *out)
 {
 	const unsigned char *s = (const unsigned char *)in;
@@ -75,14 +114,14 @@ void clean_text(const char *in, size_t n, buf_t *out)
 		buf_addc(&b, (char)c);
 	}
 	for (i = 0; i < b.n;) {
-		unsigned char c = (unsigned char)b.s[i];
+		const unsigned char *c = (const unsigned char *)b.s + i;
+		size_t len = utf8_char(c, b.n - i);
 
-		if (c == 0xc2 && i + 1 < b.n && (unsigned char)b.s[i + 1] >= 0x80 && (unsigned char)b.s[i + 1] <= 0x9f) {
-			i += 2;
-			continue;
-		}
-		buf_addc(out, (char)c);
-		i++;
+		if (!len)
+			buf_addc(out, '?');
+		else if (len != 2 || c[0] != 0xc2 || c[1] > 0x9f)
+			buf_add(out, b.s + i, len);
+		i += len ? len : 1;
 	}
 	buf_free(&a);
 	buf_free(&b);

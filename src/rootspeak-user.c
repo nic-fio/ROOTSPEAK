@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * rootspeak-user: internal helper, not a command for the user. It runs with
@@ -375,6 +375,18 @@ static bool socket_answers(const char *path)
 	return r;
 }
 
+/* The user's own runtime folder: never /tmp, where another user could take the names first. */
+static const char *runtime_dir(void)
+{
+	static char d[64];
+	const char *run = getenv("XDG_RUNTIME_DIR");
+
+	if (run && *run)
+		return run;
+	snprintf(d, sizeof d, "/run/user/%u", (unsigned)getuid());
+	return d;
+}
+
 /* False if the display of the session is gone (session ended, display manager
  * restarted, compositor crashed). zenity also exits with 1 when it loses the
  * display, exactly as for «Later»: only a display still there tells them apart.
@@ -383,13 +395,12 @@ static bool display_alive(void)
 {
 	const char *w = getenv("WAYLAND_DISPLAY");
 	const char *d = getenv("DISPLAY");
-	const char *run = getenv("XDG_RUNTIME_DIR");
 	bool r = true;
 
 	if (!graphical_session(getuid()))
 		return false;
 	if (w && *w) {
-		char *p = w[0] == '/' ? xstrdup(w) : xasprintf("%s/%s", run && *run ? run : "/tmp", w);
+		char *p = w[0] == '/' ? xstrdup(w) : xasprintf("%s/%s", runtime_dir(), w);
 
 		r = socket_answers(p);
 		free(p);
@@ -530,8 +541,7 @@ static void remove_ready(void)
 
 static int cmd_agent(void)
 {
-	const char *run = getenv("XDG_RUNTIME_DIR");
-	char *lock = xasprintf("%s/rootspeak-agent.lock", run && *run ? run : "/tmp");
+	char *lock = xasprintf("%s/rootspeak-agent.lock", runtime_dir());
 	int fd = open(lock, O_WRONLY | O_CREAT | O_CLOEXEC | O_NOFOLLOW, 0600);
 	char s[32];
 	int n;
@@ -565,7 +575,7 @@ static int cmd_agent(void)
 	sigdelset(&waiting, SIGINT);
 	/* `rspeak send` sends SIGUSR1 to wake the agent up, but only to the PID
 	 * written here, that is to an agent already able to receive it. */
-	ready = xasprintf("%s/rootspeak-agent.ready", run && *run ? run : "/tmp");
+	ready = xasprintf("%s/rootspeak-agent.ready", runtime_dir());
 	atexit(remove_ready);
 	n = snprintf(s, sizeof s, "%d\n", (int)getpid());
 	if (write_atomic(ready, s, (size_t)n, 0644) < 0)

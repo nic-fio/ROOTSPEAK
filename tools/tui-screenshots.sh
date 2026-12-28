@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Real TUI screenshots for the manuals: in the test machine (a container with
 # real users and sessions) it prepares a few messages, has the users confirm and

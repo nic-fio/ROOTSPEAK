@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, fig, note, p, seq, table, term, text, ul
 
@@ -96,6 +96,8 @@ S4 = p(c("rspeak log ID") + " reconstructs the history of a message from the eve
     "by UID N]” (scenario J3).",
     "An event with an unknown name is shown with its " + c("MESSAGE") + "; every line goes through " + c("clean_text")
     + " before it reaches the terminal.",
+    "Every value read from the journal is put on one line, with runs of spaces reduced to one (" + c("one_line")
+    + "): a newline in a field cannot imitate another line of the log.",
 ]) + term("admin@server:~$ sudo rspeak log 1\n"
           "Message 1 · Maintenance · 30/09 20:42\n"
           "2026-09-30 20:42:25  message 1 delivered to mario (terminals written: 1)\n"

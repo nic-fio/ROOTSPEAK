@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Clean text, messages, configuration. */
@@ -47,5 +47,9 @@ typedef struct {
 
 void conf_read(conf_t *c);
 void conf_from_text(const char *s, conf_t *c);
+
+/* A copy of the n bytes of v on one line: a newline or a run of spaces in a
+ * value would imitate another line of the log. To be freed. */
+char *one_line(const char *v, size_t n);
 
 #endif

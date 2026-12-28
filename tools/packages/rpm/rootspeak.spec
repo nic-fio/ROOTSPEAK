@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 # RootSpeak - Advanced Messaging System for Linux
 # The rpm package, one for the Fedora, RHEL and SUSE families: the files are
@@ -8,8 +8,8 @@ Name:           rootspeak
 Version:        @VERSION@
 Release:        @REL@
 Summary:        @SUMMARY@
-License:        PolyForm-Noncommercial-1.0.0
-URL:            https://rootspeak.nicfio.it/
+License:        GPL-2.0-or-later
+URL:            https://nic-fio.github.io/ROOTSPEAK/
 ExclusiveArch:  x86_64
 # the programs are already built and stripped by tools/release.sh
 %global debug_package %{nil}

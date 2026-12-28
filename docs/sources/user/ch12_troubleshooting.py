@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -57,8 +57,9 @@ S2 = table(["Problem", "Likely cause", "Remedy"], [
     ["the TUI closed by itself", "the window was shrunk below 80 × 20", "enlarge it and reopen " + c("rspeak")],
     ["the text reaches the terminal but the question does not", "the terminal window was open before the "
      "installation; or the shell is sh, dash or ksh (question only at login) or tcsh (no question); "
-     "or zsh was installed after RootSpeak", "open a new window or log in again; for zsh installed later, "
-     "reinstall RootSpeak (" + ref(8, 3) + ")"],
+     "or zsh was installed after RootSpeak; or, with the official Debian package, the hooks are not on",
+     "open a new window or log in again; for zsh installed later or hooks not on, run " + c("rootspeak-setup hooks-on")
+     + " (" + ref(2, 6) + ")"],
     ["no dialog appears on the desktop", c("zenity") + " is missing, or the graphical session was "
      "started before the installation and the agent did not start", "install " + c("zenity") + "; the agent "
      "starts by itself with the first new message or at the next login"],

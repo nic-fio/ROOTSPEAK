@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Tests of the internals of the C version.
@@ -47,6 +47,97 @@ static void test_cleaning(void)
 	check("C0 removed except tab and newline", cleaned_equals("a\001\tb\n\rc\177", 8, "a\tb\nc"));
 	check("C1 in UTF-8 removed", cleaned_equals("a\xc2\x85" "b\xc2\xa0", 6, "ab\xc2\xa0"));
 	check("normal UTF-8 untouched", cleaned_equals("naïve café ünïcode", 22, "naïve café ünïcode"));
+}
+
+/* The output never has a C1 character (C2 80 … C2 9F), and cleaning it again
+ * changes nothing. */
+static bool clean_holds(const char *in, size_t n)
+{
+	buf_t a = {0}, b = {0};
+	bool ok = true;
+
+	clean_text(in, n, &a);
+	clean_text(a.s ? a.s : "", a.n, &b);
+	ok = a.n == b.n && !memcmp(a.s ? a.s : "", b.s ? b.s : "", a.n);
+	for (size_t i = 0; i + 1 < a.n; i++)
+		if ((unsigned char)a.s[i] == 0xc2 && (unsigned char)a.s[i + 1] <= 0x9f)
+			ok = false;
+	buf_free(&a);
+	buf_free(&b);
+	return ok;
+}
+
+#define CLEAN(in, expected) cleaned_equals(in, sizeof in - 1, expected)
+
+static void test_utf8(void)
+{
+	/* bytes that meet in UTF-8 sequences and in escape sequences */
+	static const unsigned char pool[] = {0xc2, 0x9b, 0x80, 0xa0, 0xbf, 0xc0, 0xe0, 0xed, 0xef, 0xf0, 0xf4, 0xf5,
+					     0x8f, 0x90, 'a', ' ', '\n', 0x1b, '[', ']', 'm', 0x07, 0x7f};
+	char s[24];
+	unsigned r = 1;
+	bool ok = true;
+
+	check("valid UTF-8 of 2, 3 and 4 bytes untouched",
+	      CLEAN("\xc3\xa9 \xe2\x82\xac \xf0\x9f\x98\x80", "\xc3\xa9 \xe2\x82\xac \xf0\x9f\x98\x80"));
+	check("first and last characters of each length untouched",
+	      CLEAN("\xc2\xa0\xdf\xbf\xe0\xa0\x80\xed\x9f\xbf\xee\x80\x80\xef\xbf\xbf\xf0\x90\x80\x80\xf4\x8f\xbf\xbf",
+		    "\xc2\xa0\xdf\xbf\xe0\xa0\x80\xed\x9f\xbf\xee\x80\x80\xef\xbf\xbf\xf0\x90\x80\x80\xf4\x8f\xbf\xbf"));
+	check("overlong forms replaced", CLEAN("\xc0\xaf|\xe0\x80\xaf|\xf0\x80\x80\xaf", "??|???|????"));
+	check("surrogates replaced", CLEAN("\xed\xa0\x80|\xed\xbf\xbf", "???|???"));
+	check("beyond U+10FFFF replaced", CLEAN("\xf4\x90\x80\x80|\xf5\x80", "????|??"));
+	check("truncated sequences replaced", CLEAN("\xe2\x82x\xf0\x9f\x98|a\xc3", "??x???|a?"));
+	check("a lone C1 byte replaced", CLEAN("a\x9b" "31mb", "a?31mb"));
+	check("removing a C1 does not build another one", CLEAN("\xc2\xc2\x9b\x9b" "31m", "??31m"));
+	for (int i = 0; i < 20000; i++) {
+		size_t n = (size_t)i % sizeof s;
+
+		for (size_t k = 0; k < n; k++) {
+			r = r * 1103515245u + 12345u;
+			s[k] = (char)pool[(r >> 16) % sizeof pool];
+		}
+		ok = ok && clean_holds(s, n);
+	}
+	check("cleaning twice changes nothing and no C1 comes out", ok);
+}
+
+static bool channel_shown(const char *channel, const char *expected)
+{
+	buf_t b = {0};
+	bool ok;
+
+	channel_text(channel, &b);
+	ok = !strcmp(b.s ? b.s : "", expected);
+	if (!ok)
+		printf("       channel_text: expected «%s», got «%s»\n", expected, b.s ? b.s : "");
+	buf_free(&b);
+	return ok;
+}
+
+static void test_log_fields(void)
+{
+	static const char *const own[] = {"", "desktop", "terminal", "terminal pts/12", "terminal tty1"};
+	static const char *const forged[] = {"desktop all good", "desktop\xc2\x9b" "31m", "terminal pts/1) confirmed",
+					     "terminal \033[31m", "terminal ", "terminalx",
+					     "terminal pts/1234567890123456789012345678901234"};
+	static const char forged_line[] = "fake\n2026-12-28 10:00:00    user\r\n\tbob";
+	char *s;
+	bool ok = true;
+
+	for (size_t i = 0; i < sizeof own / sizeof own[0]; i++)
+		ok = channel_shown(own[i], own[i]) && ok;
+	check("channel: what RootSpeak writes is shown", ok);
+	ok = true;
+	for (size_t i = 0; i < sizeof forged / sizeof forged[0]; i++)
+		ok = channel_shown(forged[i], "?") && ok;
+	check("channel: anything else is «?»", ok);
+	s = one_line("x\001 \001 \001 \001y", 9);
+	check("journal value: no run of spaces left by removed characters", !strcmp(s, "x y"));
+	free(s);
+	s = one_line(forged_line, strlen(forged_line));
+	check("a journal value stays on one line, without runs of spaces",
+	      !strcmp(s, "fake 2026-12-28 10:00:00 user bob"));
+	free(s);
 }
 
 static void test_message(void)
@@ -108,6 +199,8 @@ int main(int argc, char **argv)
 		return 0;
 	}
 	test_cleaning();
+	test_utf8();
+	test_log_fields();
 	test_message();
 	test_conf();
 	test_events();

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, fig, note, p, table, text, ul
 
@@ -150,10 +150,23 @@ S5 = p("On 5 October 2026 RootSpeak got its packages, for the distributions wher
     "fails if the question appears.",
 ])
 
+S6 = p("On 28 December 2026 RootSpeak was prepared for Debian, version 0.2.2.", lead=True) + ul([
+    "<b>Free software</b>: GPL-2.0-or-later instead of the PolyForm Noncommercial License; copies of earlier versions "
+    "keep the licences they were received with.",
+    "<b>Hooks on request</b>: " + c("rootspeak-setup hooks-on") + " and " + c("hooks-off") + " for the official Debian "
+    "package, which may not change files of other packages; " + c("rspeak send") + " warns when a zsh user would get "
+    "no question. The other packages behave as before.",
+    "<b>Security check</b> before proposing it: a file system that never answers in a mailbox, the user's bus, invalid "
+    "UTF-8 in texts and confirmations, forged lines in " + c("rspeak log") + ", thousands of stopped terminals, "
+    "durations that overflow, the agent's files in " + c("/tmp") + ", a very narrow TUI window: all fixed, with "
+    "regression tests where a test without root can reach (" + c("docs/adversarial-review.md") + ").",
+])
+
 CHAPTER = ("Defects found and reviews", [
     ("The two external reviews", S1),
     ("The defects found and fixed", S2),
     ("From bash to C", S3),
     ("1 October 2026: RootSpeak, English only", S4),
     ("5 October 2026: the packages", S5),
+    ("28 December 2026: free software, towards Debian", S6),
 ])

@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Fuzzing (libFuzzer) of what reads untrusted data: the first byte picks
@@ -32,10 +32,18 @@ int LLVMFuzzerTestOneInput(const uint8_t *data_bytes, size_t n)
 	z[n] = '\0';
 	switch (data_bytes[0] % 4) {
 	case 0: {
-		buf_t b = {0};
+		buf_t b = {0}, again = {0};
 
+		/* no C1 character comes out, and cleaning twice changes nothing */
 		clean_text(s, n, &b);
+		clean_text(b.s ? b.s : "", b.n, &again);
+		if (again.n != b.n || (b.n && memcmp(again.s, b.s, b.n)))
+			abort();
+		for (size_t i = 0; i + 1 < b.n; i++)
+			if ((unsigned char)b.s[i] == 0xc2 && (unsigned char)b.s[i + 1] <= 0x9f)
+				abort();
 		buf_free(&b);
+		buf_free(&again);
 		break;
 	}
 	case 1: {

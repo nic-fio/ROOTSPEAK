@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -185,7 +185,15 @@ S6 = p("When a message is sent, RootSpeak saves it, puts a copy in each recipien
     ], "«TAB» — The replies when sending") + \
     p("The text written to the terminals when the message is sent appears even if the user is working; the "
       "confirmation question, instead, only arrives when the user is back at the prompt, so as not to interrupt a "
-      "command halfway.")
+      "command halfway.") + \
+    p("If a recipient's login shell is zsh and the zsh hook is not on, as can happen with the official Debian package "
+      "(" + ref(2, 6) + "), the message is sent all the same, but that user gets no question in zsh. RootSpeak adds a "
+      "warning, with the command that turns the hook on:") + \
+    term("admin@server:~$ rspeak send --to mario \"The server restarts at 13:00.\"\n"
+         "Message 4 sent to 1 user.\n"
+         "rspeak: zsh hook off, zsh users may miss the message. Run:\n"
+         "  sudo /usr/lib/rootspeak/rootspeak-setup hooks-on",
+         "The warning when the zsh hook is off")
 
 S7 = table(["I want to…", "Command"], [
     ["notify a user and know whether they have read it", c('rspeak send --to anna "Your account expires on Friday."')],

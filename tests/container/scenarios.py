@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 """RootSpeak - Advanced Messaging System for Linux
 Real-world test scenarios: runs as root inside the test machine
 (tests/container), with RootSpeak installed, real users and real ssh sessions.
@@ -500,6 +500,18 @@ def f_faults():
            ok and (st or "").startswith("delivered") and os.path.exists(f"{VAR}/users/luca/inbox/1"), st)
     s.close()
 
+    # root is never a recipient (nothing is done as root in a mailbox): a message sent
+    # to root too must not leave a revocation or a deletion pending for ever
+    reset()
+    rspeak('send --to root,mario "to root too"')
+    rspeak("revoke 1")
+    time.sleep(1.1)
+    rspeak("list")   # closes the incomplete sending: purge skips those
+    rspeak("purge 0m")
+    left = sh(f"ls -A {VAR}/sent | grep -v '^[.]seq'; ls {VAR}/users/mario/inbox").stdout.split()
+    record("F8", "Faults", "a message sent to root too, revoked and purged: nothing stays pending",
+           "no folder in sent/, no copy", not left, ", ".join(left))
+
 
 # ---- G. security ----
 
@@ -528,7 +540,8 @@ def g_security():
     sh(f"printf '1 \\033[31mfake\\033]0;x\\007%0500d' 0 > {VAR}/users/luca/acks/4; chown luca {VAR}/users/luca/acks/4")
     out = rspeak("status 4").stdout
     record("G3", "Security", "forged confirmation with escapes and 500 bytes: rspeak status stays clean",
-           "no ESC in the output, at most 200 bytes read", "\x1b" not in out and len(out) < 1000, out.splitlines()[-1][:120])
+           "no ESC in the output, at most 200 bytes read, channel shown as «?»",
+           "\x1b" not in out and len(out) < 1000 and "(?)" in out, out.splitlines()[-1][:120])
     r = as_ordinary_user("mario", f"env RSPEAK_TEST=1 {RSPEAK} list")
     record("G4", "Security", "an ordinary user with RSPEAK_TEST=1 gets nothing", "permission denied",
            denied(r), r.stderr.strip())
@@ -688,6 +701,19 @@ def j_log():
            bool(fake) and all(f"[not trustworthy: written by UID {luca}]" in r for r in fake)
            and not any("not trustworthy" in r for r in out.splitlines() if r not in fake),
            " / ".join(fake)[:160])
+    # a value with a newline, which only the journal's native protocol can carry
+    with open("/tmp/forge-line.py", "w") as f:
+        f.write("import socket, struct\n"
+                "v = b'x\\n2026-01-01 00:00:00  user anna: forged line'\n"
+                "m = b'SYSLOG_IDENTIFIER=rspeak\\nRSPEAK_EVENT=NOTE\\nRSPEAK_MESSAGE=1\\nMESSAGE\\n'\n"
+                "socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).sendto(m + struct.pack('<Q', len(v)) + v + b'\\n',\n"
+                "                                                       '/run/systemd/journal/socket')\n")
+    sh("chmod 644 /tmp/forge-line.py; runuser -u luca -- python3 /tmp/forge-line.py")
+    time.sleep(1)
+    forged = [r for r in rspeak("log 1").stdout.splitlines() if "forged line" in r]
+    record("J4", "Log", "a value with a newline does not imitate another line of the log",
+           "one line, flagged as not trustworthy",
+           len(forged) == 1 and f"[not trustworthy: written by UID {luca}] x 2026-01-01" in forged[0], " / ".join(forged)[:160])
 
 
 # ---- H. performance ----

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, fig, note, p, seq, table, text, ul, zone
 
@@ -64,6 +64,8 @@ S2 = p(c("as_user(u, fn, arg, in, out, max, seconds)") + " runs " + c("fn(arg)")
 
 	if (nul < 0 || dup2(in >= 0 ? in : nul, 0) < 0 || dup2(out >= 0 ? out : nul, 1) < 0 || dup2(nul, 2) < 0)
 		_exit(126);
+	if (!close_inherited())
+		_exit(126);
 	if (geteuid() == 0 && !rspeak_test) {
 		/* the user's full identity: supplementary groups, then group, then user */
 		if (initgroups(u->name, u->gid) < 0 || setresgid(u->gid, u->gid, u->gid) < 0 ||
@@ -90,6 +92,8 @@ S2 = p(c("as_user(u, fn, arg, in, out, max, seconds)") + " runs " + c("fn(arg)")
     "After the identity change the kernel makes the process non-inspectable by the user (not «dumpable»): U cannot "
     "read its memory while it works.",
     "In test mode, without root, the child keeps the identity of whoever runs the test.",
+    c("close_inherited") + " closes every descriptor but 0, 1 and 2: the child does not " + c("exec") + ", so "
+    + c("O_CLOEXEC") + " does nothing, and a child that outlives " + c("rspeak") + " would keep the lock of the send.",
 ])
 
 S3 = p("The child runs with the user's identity, so the user can stop it (" + c("SIGSTOP") + ") or "
@@ -97,7 +101,8 @@ S3 = p("The child runs with the user's identity, so the user can stop it (" + c(
        "afterwards, until it exits.", lead=True) + table(["Result of as_user", "When"], [
     ["the exit code of " + c("fn") + " (0–125, 127–255)", "the child exited normally"],
     [c("-1"), "the child did not start (" + c("pipe2") + ", " + c("fork") + "); it could not assume the identity "
-     "(code 126); it was killed by a signal; the time ran out (the parent kills it with " + c("SIGKILL") + ")"],
+     "(code 126); it was killed by a signal; the time ran out (the parent kills it with " + c("SIGKILL")
+     + " and, if it is still there a second later, abandons it); the user was marked stuck less than 60 s before"],
 ], "«TAB» — The results of as_user") + table(["Call", "Time limit", "Output collected"], [
     ["delivery, revocation, reminder, deletion", "20 s", "none: the exit code is what counts"],
     ["reading a mailbox (" + c("read_mailbox") + ")", "20 s", "at most 4 MiB"],
@@ -106,7 +111,13 @@ S3 = p("The child runs with the user's identity, so the user can stop it (" + c(
     p("The pipes are created with " + c("O_CLOEXEC") + "; the child's stdin is written in non-blocking mode, "
       "alternating with reading the output via " + c("poll") + " (at most one second per round), so a child that "
       "does not read does not block the parent. gcc's static analysis found pipes left open in an error path of "
-      + c("as_user") + ": fixed (" + cap(20, 7) + ").")
+      + c("as_user") + ": fixed (" + cap(20, 7) + ").") + \
+    p("<b>A child stuck in the kernel.</b> A user can mount a FUSE file system that never answers inside their own "
+      "mailbox: the child that opens a file there sleeps in the kernel, where " + c("SIGKILL") + " has no effect until "
+      "the file system answers or is unmounted. One second after " + c("SIGKILL") + " the parent gives up on it and "
+      "returns −1. That user is then not tried again until that child ends, for 60 s at most (the same after any time limit), so that the time limit is paid once per command and "
+      "not once per message. The abandoned process disappears when the user unmounts or ends the file system. If a deletion cannot reach a mailbox, "
+      + c("sent/.deleting-ID") + " stays and the next command tries again.")
 
 S4 = p("All operations on the mailboxes are functions in " + c("src/store.c") + " that run inside the child. "
        "They are small on purpose: each does one thing, with paths built from the message number.", lead=True) + \

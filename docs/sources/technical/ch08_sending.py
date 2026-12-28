@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, diamond, fig, flow, note, p, path, seq, table, term, text, ul, warn
 
@@ -26,6 +26,7 @@ S1 = p(c("cmd_send") + " in " + c("src/rspeak.c") + " checks everything it can c
     + ", group 3).",
     "A duration is a number followed by " + c("m") + ", " + c("h") + " or " + c("d") + "; everything else is "
     "interpreted by " + c("date -d … +%s") + " in a child process (for example " + c("\"2026-10-04 12:00\"") + "). "
+    "A number so large that the seconds could not be computed is not a duration (“invalid expiry”). "
     "Dates in words are those understood by " + c("date") + ", in English.",
     "Trailing newlines are removed from the text, which is then cleaned (" + cap(8, 7) + "). A text made only of "
     "spaces is an “empty message”; beyond 65536 bytes, after cleaning, it is a “message too long”: the desktop "
@@ -126,14 +127,20 @@ S4 = p("For each terminal from " + c("user_terminals") + " (" + cap(6, 3) + "), 
         [c("write_terminal"), "opens with " + c("O_WRONLY|O_NOCTTY|O_NONBLOCK") + "; " + c("fstat")
          + " of the <b>opened</b> terminal: a character device whose owner is the recipient",
          "between the search and the open, " + c("/dev/pts/N") + " may pass to another user"],
-        ["writing", "in pieces, with a " + c("poll") + " of 100 ms between attempts, for at most 3 seconds",
-         "a blocked terminal (Ctrl+S, slow network) does not stop the send"],
+        ["writing", "in pieces, with a " + c("poll") + " of 100 ms between attempts, for at most 3 seconds for all the "
+         "terminals of a user together; after that each one is still tried once",
+         "a blocked terminal (Ctrl+S, slow network), or thousands of them, do not stop the send"],
         ["count", "the terminals written in full end up in the " + c("delivery") + " line", "“written to 2 "
          "terminals” in " + c("rspeak status")],
     ], "«TAB» — Writing to the terminals") + \
     note("in test mode the only «terminal» is the file " + c("RSPEAK_TEST_TTY") + ", and the check on the file type "
          "is skipped; the one on the owner remains: " + c("tests/engine.sh") + " (group 9) checks that "
-         + c("/dev/null") + ", owned by root, is not written to.")
+         + c("/dev/null") + ", owned by root, is not written to.") + \
+    p("At the end " + c("rspeak send") + " (" + c("warn_zsh_hook") + ") writes one warning on standard error if a "
+      "recipient's login shell (" + c("pw_shell") + ") is zsh and the system zshrc (" + c("/etc/zsh/zshrc") + " if "
+      + c("/etc/zsh") + " exists, otherwise " + c("/etc/zshrc") + ") has no line marked " + c("# RootSpeak hook")
+      + ": it gives the consequence and the command " + c("sudo LIBDIR/rootspeak-setup hooks-on") + ". The send and the "
+      "exit code do not change; the TUI shows the warning in the window of the outcome.")
 
 WAKE = seq([("rspeak send", "root", "navy"), ("child as U", "5 s", "dark"), ("U's agent", "ppoll", "blue"),
             ("systemd --user", "of U", "soft")], [
@@ -157,6 +164,9 @@ S5 = p("After the copy, " + c("wake_agent") + " makes the dialog appear on the d
     "The signal is sent from a child <b>with U's identity</b>, and only if " + c("/proc/PID/cmdline") + " is "
     "<b>exactly</b> " + c("LIBDIR/rootspeak-user") + " followed by " + c("agent") + ": it cannot reach other users' "
     "processes, nor a process of U that had inherited an old PID.",
+    c("systemd-run") + " talks to the user's own bus, which the user can replace: its error output goes to "
+    + c("/dev/null") + " (it could carry terminal sequences) and " + c("rspeak") + " waits for it at most 10 seconds, "
+    "then kills it. The message is in the mailbox anyway.",
     "If there is no ready agent, " + c("systemd-run --user --machine=U@.host --collect --quiet") + " starts one "
     "in the systemd user manager, which already knows the graphical environment of the session. If an agent was "
     "starting, the new one finds the lock and exits; the one that was starting reads the mailbox anyway on its first "
@@ -207,7 +217,7 @@ S6 = p(c("recover") + " runs at the start of almost every command (" + cap(4, 1)
 S7 = p("A message's text and title come from an administrator but end up in the users' terminals: "
        "they must not be able to move the cursor, change the window title or write to the clipboard. "
        + c("clean_text") + " in " + c("src/text.c") + " removes, in three passes, everything a terminal could "
-       "interpret as a command.", lead=True) + table(["Pass", "Removed", "Example", "Why"], [
+       "interpret as a command, and leaves only valid UTF-8.", lead=True) + table(["Pass", "Removed", "Example", "Why"], [
     ["1, per line", "CSI sequences: " + c("ESC [") + ", digits, " + c(";") + " or " + c("?") + ", a final character",
      c("ESC [ 31 m"), "colours, cursor movements, erasures"],
     ["1, per line", "OSC sequences: " + c("ESC ]") + " … " + c("BEL"), c("ESC ] 0 ; title BEL"),
@@ -215,14 +225,20 @@ S7 = p("A message's text and title come from an administrator but end up in the 
     ["2", "C0 control characters, except tab and newline; " + c("DEL"), c("0x01") + ", " + c("\\r") + ", "
      + c("0x7F"), "bell, carriage return, leftover lone escapes"],
     ["3", "C1 characters in UTF-8", c("C2 80") + " … " + c("C2 9F"), "some terminals interpret them as commands"],
+    ["3", "every byte that is not valid UTF-8 (replaced with " + c("?") + "): stray bytes, overlong forms, "
+     "surrogates, truncated sequences", c("9B") + ", " + c("C0 AF"), "a stray " + c("9B") + " is a command on some "
+     "terminals"],
 ], "«TAB» — What clean_text removes, in order") + ul([
     "An OSC sequence without a final " + c("BEL") + " is not removed as a sequence: its " + c("ESC") + " disappears "
     "in pass 2 and the rest remains as harmless text (" + c("tests/unit-tests.c") + ").",
-    "Normal UTF-8 text stays intact, including non-breaking spaces (" + c("C2 A0") + ").",
+    "Valid UTF-8 text of 2, 3 and 4 bytes stays intact, including non-breaking spaces (" + c("C2 A0") + ").",
+    "Pass 3 reads the text once, one whole character at a time, so removing a C1 cannot join two bytes into a new "
+    "one (" + c("C2 C2 9B 9B") + " becomes " + c("??") + "). Cleaning a cleaned text changes nothing; the unit tests "
+    "and the fuzzer check it.",
     c("clean_text") + " is applied to text and title before they are saved, to what " + c("rspeak") + " reads from the "
     "mailboxes (" + cap(10, 2) + "), to the lines of " + c("rspeak log") + " and to what the TUI shows of the commands "
     "it ran.",
-    "It gives the same result as the bash prototype (" + c("sed") + " and " + c("tr") + "): the two were compared on "
+    "On valid UTF-8 it gives the same result as the bash prototype (" + c("sed") + " and " + c("tr") + "): the two were compared on "
     "2000 random texts full of sequences and control characters before the prototype was removed. Scenario G2 "
     "checks that no " + c("ESC") + " reaches the terminal.",
 ])

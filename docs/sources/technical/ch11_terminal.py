@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, diamond, fig, flow, note, p, seq, table, term, text, ul
 
@@ -24,8 +24,12 @@ S1 = p("Each shell has its own hook, installed where that shell reads it. They a
       "question arrives at the next login, or through the desktop dialog (scenarios K of the test machine). "
       + c("profile.d/rootspeak.sh") + " is written in plain sh because every shell reads it: it hands bash over to "
       + c("rootspeak.bash") + ", leaves zsh to its own hook and asks the others at login.") + \
-    note("zsh reads the system-wide zshrc: if it is installed after RootSpeak, just run " + c("install.sh")
-         + " again to add the line. fish reads " + c("conf.d") + " even if it arrives later.")
+    note("zsh reads the system-wide zshrc: if it is installed after RootSpeak, just run "
+         + c("rootspeak-setup hooks-on") + " to add the line. fish reads " + c("conf.d") + " even if it arrives later.") + \
+    note("in the official Debian package the lines in " + c("bash.bashrc") + " and in the zshrc are not written at "
+         "installation: " + c("rootspeak-setup hooks-on") + " adds them (" + cap(3, 3) + "). Until then, bash has the "
+         "question only in login shells and zsh has none; " + c("rspeak send") + " warns about zsh users (" + cap(8, 4)
+         + "). The other packages and " + c("install.sh") + " add the lines by themselves.", "Official Debian package.")
 
 S2 = flow([("interactive bash", "$- contains i", "dark"), ("profile.d/rootspeak.sh", "→ rootspeak.bash, once", "blue"),
            ("PROMPT_COMMAND", "+ __rspeak_prompt", "blue"), ("mailbox empty?", "compgen -G", "navy"),

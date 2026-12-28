@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import box, c, fig, note, p, table, text
 
@@ -38,7 +38,16 @@ S1 = p("The limits below are known and accepted: they stem from the project's de
     COVERAGE + table(["Limit", "Consequence"], [
         ["sh, dash, ksh and similar shells have no hook before the prompt", "the question arrives at login (and from "
          "the desktop); during the session only the text arrives, on sending"],
-        ["zsh installed after RootSpeak", "you need to run " + c("install.sh") + " again to add the line to the zshrc"],
+        ["zsh installed after RootSpeak", "you need to run " + c("rootspeak-setup hooks-on") + " to add the line to the "
+         "zshrc"],
+        [c("user_allow_other") + " in " + c("/etc/fuse.conf") + " and a file system mounted by a user on their own "
+         + c("users/U"), "root can be made to wait on it: the folder itself is looked at by root"],
+        ["a user can block the operations on their own mailbox", "each command that needs it waits up to about 20 s for that "
+         "user, as a rule only once; the others are not affected, and the work left is completed later"],
+        [c("rspeak log") + " has no limit on the number of events", "a user who writes very many events for a message "
+         "makes its history long"],
+        ["official Debian package", "the question in zsh, and in bash outside login shells, only after "
+         + c("rootspeak-setup hooks-on")],
         [c("--expires") + " dates in words, in English", "they are interpreted by " + c("date -d") + "; the ISO "
          "format always works"],
         [c("su") + " does not change the owner of the terminal", c("rspeak send") + " does not write to that terminal "
@@ -47,8 +56,8 @@ S1 = p("The limits below are known and accepted: they stem from the project's de
          "the same message; the first one no longer records anything"],
         ["a single agent per user, even with several graphical sessions", "the lock is one per user; the behaviour "
          "with several desktops open by the same user has not been tested"],
-        [c("rootspeak-agent.ready") + " is written in " + c("$XDG_RUNTIME_DIR") + " (or in " + c("/tmp") + " if it is "
-         "missing) and looked for in " + c("/run/user/UID"), "they coincide in logind sessions; otherwise the "
+        [c("rootspeak-agent.ready") + " is written in " + c("$XDG_RUNTIME_DIR") + " (or in " + c("/run/user/UID")
+         + " if it is missing) and looked for in " + c("/run/user/UID"), "they coincide in logind sessions; otherwise the "
          "wake-up does not find the agent, and this case has not been tested"],
         ["the postponement on the desktop also holds after a new graphical login", "unlike the terminal, where the "
          "question always comes back at login (" + cap(19, 7) + ")"],

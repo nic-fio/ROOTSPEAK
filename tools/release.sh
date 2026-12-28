@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Builds the archive that is downloaded from the website: the programs built
 # on the oldest supported distribution (RHEL 9 and its rebuilds, glibc 2.34),
@@ -101,20 +101,22 @@ Remove:
 Manuals: docs/User Manual.html and docs/Technical Manual.html, also installed
 in /usr/local/share/doc/rootspeak/.
 
-RootSpeak is free for any noncommercial use: see LICENSE.md (PolyForm
-Noncommercial License 1.0.0). The source code is downloaded from the website. Copyright (c) 2026 Nicola Fiorillo.
+RootSpeak is free software, under the GNU General Public License, version 2 or
+any later version (GPL-2.0-or-later): see LICENSE.md. The source code is
+downloaded from the website. Copyright (c) 2026 Nicola Fiorillo.
 Contact: https://github.com/nic-fio/ROOTSPEAK/issues
 EOF
 
 tar -C "$OUT" --owner=0 --group=0 --mode=u=rwX,go=rX --sort=name -czf "$OUT/$NAME.tar.gz" "$NAME"
 
-# The source archive (PolyForm Noncommercial License 1.0.0): what is needed to
+# The source archive (GPL-2.0-or-later): what is needed to
 # read, build, test and install RootSpeak, and how the packages are made. Only
 # the files listed here: the working notes (CLAUDE.md, docs/decisions-and-history.md),
-# the website and the test infrastructure stay in the repository only.
+# the website and the test infrastructure stay in the repository only. The manuals
+# are made from docs/sources/ in the repository: they quote files of all of it.
 SRCNAME=rootspeak-$VERSION-source
 SRCFILES=(Makefile LICENSE.md NOTICE.md install.sh src etc 'logos/rootspeak-icon*'
-	'docs/User Manual.html' 'docs/Technical Manual.html' tests/unit-tests.c tests/engine.sh tools/fingerprint.sh tools/packages)
+	'docs/User Manual.html' 'docs/Technical Manual.html' docs/sources tests/unit-tests.c tests/engine.sh tools/fingerprint.sh tools/packages)
 mkdir -p "$OUT/$SRCNAME"
 git -C "$ROOT" ls-files -co --exclude-standard -z -- "${SRCFILES[@]}" | tar -C "$ROOT" --null -T - -cf - |
 	tar -C "$OUT/$SRCNAME" -xf -
@@ -122,10 +124,10 @@ cat >"$OUT/$SRCNAME/README.txt" <<EOF
 RootSpeak $VERSION - Advanced Messaging System for Linux - source code
 https://nic-fio.github.io/ROOTSPEAK/
 
-The source code of RootSpeak, published so that anyone can check what it does
-on their machines. It is published under the PolyForm Noncommercial License
-1.0.0: free for any noncommercial use, including changes; commercial use
-needs a licence from the author. The terms are in LICENSE.md.
+The source code of RootSpeak. RootSpeak is free software: you can redistribute
+it and/or modify it under the terms of the GNU General Public License, version 2
+or (at your option) any later version (GPL-2.0-or-later). The terms are in
+LICENSE.md.
 
 Build (gcc, make, pkg-config and the systemd development files: libsystemd-dev
 on Debian and Ubuntu, systemd-devel on Fedora, RHEL and openSUSE):
@@ -139,7 +141,9 @@ Remove:
     ./install.sh --uninstall    (keeps the messages and the configuration)
     ./install.sh --purge        (removes them too)
 
-How the packages are made: tools/packages/. The manuals are in docs/; the
+How the packages are made: tools/packages/. The manuals are in docs/, their
+sources in docs/sources/; to make them again use the whole repository, tag
+v$VERSION of https://github.com/nic-fio/ROOTSPEAK, which build.py reads. The
 technical manual describes the architecture, the message store and security.
 
 Copyright (c) 2026 Nicola Fiorillo. Contact: https://github.com/nic-fio/ROOTSPEAK/issues

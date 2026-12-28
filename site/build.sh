@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # build.sh - builds the website of RootSpeak in site/public/. GitHub Actions
 # (.github/workflows/site.yml) runs it and publishes the result on GitHub
 # Pages, https://nic-fio.github.io/ROOTSPEAK/, at every push that changes the
@@ -36,6 +36,7 @@ python3 "$ROOT/site/licence-page.py" "$ROOT/LICENSE.md" > "$OUT/licence.html"
 # the earlier licences, linked from licence.html: their versions may still be
 # used under them, at the user's choice
 mkdir -p "$OUT/licences"
+cp "$ROOT/LICENSE-PolyForm-Noncommercial-1.0.0" "$OUT/licences/LICENSE-PolyForm-Noncommercial-1.0.0.txt"
 cp "$ROOT/LICENSE-0.2.1" "$OUT/licences/LICENSE-0.2.1.txt"
 cp "$ROOT/LICENSE-0.2.0" "$OUT/licences/LICENSE-0.2.0.txt"
 
@@ -48,8 +49,8 @@ python3 "$SEO" "$OUT/Technical Manual.html" "$URL/Technical%20Manual.html" \
     "RootSpeak Technical Manual — architecture, message store and security" \
     "How RootSpeak works: the message store, delivery to terminals and desktops, confirmations, security, the specification and how it is tested on 22 distributions."
 python3 "$SEO" "$OUT/licence.html" "$URL/licence.html" \
-    "RootSpeak licence: PolyForm Noncommercial 1.0.0" \
-    "RootSpeak is free for any noncommercial use, under the PolyForm Noncommercial License 1.0.0; the source code is public; commercial use needs a licence from the author."
+    "RootSpeak licence: GPL-2.0-or-later" \
+    "RootSpeak is free software, under the GNU General Public License, version 2 or any later version; the source code is public."
 
 cp "$ROOT/site/og.jpg" "$OUT/og.jpg"
 cp "$ROOT"/site/google*.html "$OUT/" 2>/dev/null || true

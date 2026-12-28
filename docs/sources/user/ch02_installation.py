@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -58,7 +58,7 @@ PACKAGES = table(["Distribution", "File", "Install with"], [
     ["any other with systemd", c(ARCHIVE + ".tar.gz"), c("./install.sh") + " from the extracted folder"],
 ], "«TAB» — The download for each family of distributions")
 
-S2 = p("RootSpeak is free for noncommercial use (" + ref(1) + ", “Licence”) and is downloaded from its website, "
+S2 = p("RootSpeak is free software (" + ref(1) + ", “Licence”) and is downloaded from its website, "
        "<b>nic-fio.github.io/ROOTSPEAK</b>, as a package for the package manager of your distribution: a " + c(".deb")
        + " for Debian and Ubuntu, an " + c(".rpm") + " for the Fedora, RHEL and SUSE families, a package for Arch "
        "Linux. The programs are already built, nothing needs to be compiled; the package manager knows every file "
@@ -111,9 +111,9 @@ S2C = p("The website also offers the source code, " + c("rootspeak-" + VERSION +
     "Build and run the tests, as a normal user: they run in test mode, on a temporary message store, without root." + term(
         "admin@server:~/rootspeak-" + VERSION + "-source$ make\n"
         "admin@server:~/rootspeak-" + VERSION + "-source$ make unit\n"
-        "OK: 15 tests\n"
+        "OK: 28 tests\n"
         "admin@server:~/rootspeak-" + VERSION + "-source$ tests/engine.sh\n"
-        "OK: 76 checks"),
+        "OK: 84 checks"),
     "Install with " + c("./install.sh") + ", as for the archive above: it installs in " + c("/usr/local")
     + " and builds the programs first if they are missing.",
 ]) + note("the folder also holds the files that make the packages (" + c("tools/packages/") + ") and a short "
@@ -139,7 +139,8 @@ TREE = tree([
 
 S3 = p("The installation puts everything in the usual Linux places. Besides these files it adds a line, marked "
        + c("# RootSpeak hook") + ", at the end of " + c("/etc/bash.bashrc") + " and, if zsh is installed, to the system "
-       "zshrc: this is what makes the question appear in the desktop's terminals. The logo of RootSpeak is its icon: "
+       "zshrc: this is what makes the question appear in the desktop's terminals. (The official Debian package leaves "
+       "these two lines to you: see “The question in bash and zsh” below.) The logo of RootSpeak is its icon: "
        "in the software centres and in the desktop notices.", lead=True) + TREE + \
     table(["Where", "What it is", "Who uses it"], [
         [c("/usr/bin/rspeak"), "The command. Only the administrators group can run it.", "administrators"],
@@ -153,6 +154,29 @@ S3 = p("The installation puts everything in the usual Linux places. Besides thes
     note("the minimal installations of Ubuntu, and the container images of Ubuntu and Arch Linux, are set up not "
          "to extract " + c("/usr/share/doc") + ": there the package installs everything except the two manuals, "
          "which are on the website, nic-fio.github.io/ROOTSPEAK.", "Minimal systems.")
+
+S3B = p("Two files of the system belong to other programs: " + c("/etc/bash.bashrc") + " and the system zshrc. The "
+        "packages from the website and " + c("install.sh") + " add their line to them by themselves, so everything works "
+        "at once. The official Debian package, the one of Debian's own archive, may not change them: there you turn the "
+        "two hooks on yourself, with one command.", lead=True) + \
+    table(["What the users get", "Website packages and " + c("install.sh"), "Official Debian package"], [
+        ["the question at ssh or console login with bash, sh, dash, ksh", "at once", "at once"],
+        ["the question with fish", "at once", "at once"],
+        ["the dialog on the desktop", "at once", "at once"],
+        ["the text written to the terminals open when the message is sent, with any shell", "at once", "at once"],
+        ["the question in bash terminals opened on the desktop and in tmux windows", "at once",
+         "<b>after</b> " + c("hooks-on")],
+        ["the question with zsh, also at ssh login", "at once", "<b>after</b> " + c("hooks-on")],
+    ], "«TAB» — What works at once and what after turning the hooks on") + \
+    term("admin@server:~$ sudo /usr/lib/rootspeak/rootspeak-setup hooks-on",
+         "Official Debian package: turning the hooks on") + \
+    p("The command says nothing when it succeeds, and running it again does no harm. As with the other packages, the "
+      "question arrives from the next terminal window or login. " + c("hooks-off") + " takes the two lines away again. "
+      "The zsh line is added only if zsh is installed: if you install zsh later, run " + c("hooks-on") + " again. If "
+      "you remove the official package without running " + c("hooks-off") + " first, the lines stay; they are harmless, "
+      "because they load a file only if it exists.") + \
+    note("while the zsh hook is off, " + c("rspeak send") + " to a user whose login shell is zsh says so, with the "
+         "command to run (" + ref(5, 6) + ").", "zsh users.")
 
 S4 = p("The " + c("rspeak") + " command belongs to root and to the administrators group the machine already has: "
        + c("sudo") + " on Debian and Ubuntu, " + c("wheel") + " on Fedora and similar (failing that, " + c("admin")
@@ -217,6 +241,7 @@ CHAPTER = ("Installation and first start", [
     ("Without a package: the archive", S2B),
     ("From the source code", S2C),
     ("What gets installed", S3),
+    ("The question in bash and zsh", S3B),
     ("The administrators", S4),
     ("First start", S5),
     ("Upgrading and removing", S6),

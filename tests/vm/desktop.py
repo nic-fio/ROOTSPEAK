@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 """RootSpeak - Advanced Messaging System for Linux
 Runs inside the test VM, with the identity of the desktop user and their session
 bus: looks at and uses the RootSpeak dialogs through the desktop accessibility

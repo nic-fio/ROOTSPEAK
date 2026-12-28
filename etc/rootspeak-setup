@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # What an installation does on the system besides copying its files, the same
 # for install.sh and for the .deb, .rpm and Arch packages: the administrators'
@@ -9,6 +9,9 @@
 # previous version. Installed as @LIBDIR@/rootspeak-setup.
 #   rootspeak-setup configure     after installing or upgrading
 #   rootspeak-setup unconfigure   before removing the files
+#   rootspeak-setup hooks-on      adds the hook lines only (root), where the
+#                                 package leaves that to the administrator
+#   rootspeak-setup hooks-off     removes them (root)
 #   rootspeak-setup group         prints the administrators' group
 set -eu
 
@@ -32,13 +35,35 @@ admin_group() {
 	echo root
 }
 
-# The hook lines are removed, and written again by configure: the zsh line
+# The hook lines are removed, and written again by hook: the zsh line
 # carries the folder of the installation, which changes from the archive to a package.
 unhook() {
 	local f
 	for f in "$BASHRC" "$ZSHRC"; do
 		if [ -f "$f" ] && grep -qF "$MARK" "$f"; then sed -i "\|$MARK|d" "$f"; fi
 	done
+}
+
+hook() {
+	unhook
+	# On Debian and Ubuntu non-login shells (for example the desktop terminals)
+	# do not read /etc/profile.d: the hook is called from bash.bashrc.
+	if [ -f "$BASHRC" ]; then
+		echo "[ -r /etc/profile.d/rootspeak.sh ] && . /etc/profile.d/rootspeak.sh  $MARK" >>"$BASHRC"
+	fi
+	# zsh: a line in the system zshrc, if zsh is installed (if it is installed
+	# later, hook again); the zshrc is created if missing (Arch has only
+	# /etc/zsh/zprofile). fish reads /etc/fish/conf.d even if installed later.
+	if command -v zsh >/dev/null; then
+		echo "[ -r $LIBDIR/rootspeak.zsh ] && . $LIBDIR/rootspeak.zsh  $MARK" >>"$ZSHRC"
+	fi
+}
+
+need_root() {
+	if [ "$(id -u)" -ne 0 ]; then
+		echo "$0: $1 changes files in /etc and must be run as root: sudo $0 $1" >&2
+		exit 1
+	fi
 }
 
 configure() {
@@ -52,18 +77,7 @@ configure() {
 	chmod 750 "$BINDIR/rspeak"
 	install -d -m 755 "$VARDIR" "$VARDIR/users"
 	install -d -m 700 "$VARDIR/sent"
-	unhook
-	# On Debian and Ubuntu non-login shells (for example the desktop terminals)
-	# do not read /etc/profile.d: the hook is called from bash.bashrc.
-	if [ -f "$BASHRC" ]; then
-		echo "[ -r /etc/profile.d/rootspeak.sh ] && . /etc/profile.d/rootspeak.sh  $MARK" >>"$BASHRC"
-	fi
-	# zsh: a line in the system zshrc, if zsh is installed (if it is installed
-	# later, configure again); the zshrc is created if missing (Arch has only
-	# /etc/zsh/zprofile). fish reads /etc/fish/conf.d even if installed later.
-	if command -v zsh >/dev/null; then
-		echo "[ -r $LIBDIR/rootspeak.zsh ] && . $LIBDIR/rootspeak.zsh  $MARK" >>"$ZSHRC"
-	fi
+	hook
 	# The desktop agents of a previous version are stopped: the first
 	# `rspeak send` or the next login starts an updated one.
 	pkill -f "$AGENT_RE" 2>/dev/null || true
@@ -77,6 +91,8 @@ unconfigure() {
 case ${1:-} in
 configure) configure ;;
 unconfigure) unconfigure ;;
+hooks-on) need_root hooks-on; hook ;;
+hooks-off) need_root hooks-off; unhook ;;
 group) admin_group ;;
-*) echo "Usage: $0 configure | unconfigure | group" >&2; exit 1 ;;
+*) echo "Usage: $0 configure | unconfigure | hooks-on | hooks-off | group" >&2; exit 1 ;;
 esac

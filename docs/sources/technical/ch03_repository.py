@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, file_map, fig, flow, note, p, steps, table, text, tree, ui, ul, warn
 
@@ -202,7 +202,11 @@ S3 = flow([("Build", "make, if needed", "dark"), ("Files", "copy_files · DESTDI
     "in " + c("/etc/bash.bashrc") + " (on Debian, interactive non-login shells do not read " + c("/etc/profile.d")
     + ") and, if zsh is installed, in the system zshrc; the desktop agents of the previous version are closed: "
     "they restart, updated, at the first send or at login.",
-]) + table(["Option", "Effect"], [
+]) + p("The hook lines alone are written by " + c("rootspeak-setup hooks-on") + " and removed by "
+       + c("rootspeak-setup hooks-off") + " (both need root, and can be repeated): " + c("configure") + " uses the same "
+       "function. They are for the official Debian package, which may not change " + c("bash.bashrc") + " and the zshrc, "
+       "files of other packages: there the administrator turns the hooks on. " + c("/etc/profile.d") + ", fish and the "
+       "desktop work without it.") + table(["Option", "Effect"], [
     ["none", "installs or upgrades"],
     [c("DESTDIR=folder"), "only copies the files into the folder, as " + c("root:root") + "; used by "
      + c("tools/packages/make-package.sh")],
@@ -255,8 +259,8 @@ RELEASE = flow([("tools/release.sh", "on the test server", "dark"), ("rhel-9 ima
 
 S6 = p("RootSpeak is distributed as built programs: a package for each family of distributions and an archive, "
        + c("rootspeak-VERSION-linux-x86_64.tar.gz") + ", for the others. They all carry the same programs, built "
-       "once. Next to them, " + c("rootspeak-VERSION-source.tar.gz") + " carries the source code (PolyForm "
-       "Noncommercial License 1.0.0, 0.2.1 included).", lead=True) + \
+       "once. Next to them, " + c("rootspeak-VERSION-source.tar.gz") + " carries the source code (GNU General "
+       "Public License, version 2 or later).", lead=True) + \
     RELEASE + steps([
     c("tools/release.sh") + " copies the files under version control to the test server and builds them in the "
     "image of RHEL 9 of the compatibility tests: RHEL 9 and its rebuilds have the oldest C library among the "
@@ -320,7 +324,8 @@ S7 = p("The three packages contain the same files, copied by " + c("install.sh")
         "After installing, every package runs " + c("rootspeak-setup configure") + ", the same code as "
         + c("install.sh") + " (" + cap(3, 3) + "); before removing, " + c("rootspeak-setup unconfigure")
         + " takes the hook lines away and closes the agents. The hook lines are in files of other packages ("
-        + c("bash.bashrc") + ", zshrc): this is why they are written by a script and not shipped as files.",
+        + c("bash.bashrc") + ", zshrc): this is why they are written by a script and not shipped as files. The "
+        "official Debian package does not write them: " + c("hooks-on") + " does, when the administrator asks.",
         "The package contains " + c("rspeak") + " as " + c("root:root 750") + ": the administrators' group differs "
         "between families and is set by " + c("configure") + ". " + c("rpm -V") + " and " + c("pacman -Qkk")
         + " therefore report the group of " + c("rspeak") + " as changed; nothing else.",

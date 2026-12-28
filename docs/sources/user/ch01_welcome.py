@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -101,24 +101,19 @@ S4 = table(["Convention", "Meaning"], [
     warn(c("rspeak") + " always works as administrator (root) and asks for the sudo password, even just to show "
          "the help: this is a deliberate choice, not a bug.", "Always with sudo.")
 
-S5 = p("RootSpeak is <b>free for any noncommercial use</b>: personal use, study, hobby projects, and use by schools, "
-       "charities and public bodies, on any number of machines. For commercial use, including use at work inside a "
-       "company, a written licence is needed. Its source code is public, downloaded from the website with the packages "
-       "and on GitHub, so that you can check what it does on your machines. The terms are in the PolyForm "
-       "Noncommercial License 1.0.0, the file " + c("LICENSE.md") + " published with the programs; " + c("NOTICE.md")
-       + " carries the required notice. Version 0.2.1 was released under the RootSpeak Source-Available Licence and "
-       "0.2.0 under the RootSpeak Freeware Licence: whoever has a copy may use it under that licence or under the "
-       "PolyForm Noncommercial License, at their choice.") + \
-    table(["You may, free of charge", "You need a written licence for"], [
-        ["use RootSpeak for any noncommercial purpose, on any number of machines",
-         "<b>commercial use</b>, including use at work inside a company"],
-        ["read and check the source code, build it yourself, change it",
-         "selling it, or including it in a product or service that is sold"],
-        ["give copies to others for noncommercial purposes, with the licence and the required notice",
-         "removing the copyright and licence notices"],
-    ], "«TAB» — The licence in short") + \
-    note("to include RootSpeak in a product, or for anything else the licence does not allow, open an issue at "
-         "<b>github.com/nic-fio/ROOTSPEAK/issues</b>.", "A written licence.")
+S5 = p("RootSpeak is <b>free software</b>: you can use it anywhere, also at work, on any number of machines, "
+       "redistribute it and change it under the terms of the GNU General Public License, version 2 or (at your option) "
+       "any later version (GPL-2.0-or-later). It comes with no warranty. Its source code is public, downloaded from the "
+       "website with the packages and on GitHub, so that you can check what it does on your machines. The terms are in "
+       "the file " + c("LICENSE.md") + " published with the programs; " + c("NOTICE.md") + " carries the copyright, "
+       "Nicola Fiorillo. The GPL applies from version 0.2.2 on: whoever has a copy of version 0.2.1 or of an earlier "
+       "version may use it under the licences it was received with.") + \
+    table(["You may", "On condition that"], [
+        ["use RootSpeak for any purpose, on any number of machines", "—"],
+        ["read and check the source code, build it yourself, change it", "—"],
+        ["give copies to others, changed or unchanged, also for money",
+         "they get the same licence and the source code, and the copyright notices stay"],
+    ], "«TAB» — The licence in short")
 
 CHAPTER = ("Welcome", [
     ("What RootSpeak is", S1),

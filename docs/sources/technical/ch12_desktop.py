@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, code, dialog, fig, notification, note, p, path, seq, table, text, ul
 
@@ -31,6 +31,8 @@ S1 = p("The agent, " + c("rootspeak-user agent") + ", starts with the desktop's 
     "<b>Ready</b>: after taking the lock the agent writes its PID to " + c("$XDG_RUNTIME_DIR/rootspeak-agent.ready")
     + " and deletes it on exit (" + c("atexit") + "). " + c("rspeak send") + " wakes only that PID (" + cap(8, 5)
     + ").",
+    "Both files are in " + c("$XDG_RUNTIME_DIR") + " or, if it is not set, in " + c("/run/user/UID")
+    + " (" + c("runtime_dir") + "): never in " + c("/tmp") + ", where another user could take the names first.",
     "<b>Lives as long as the session</b>: the loop goes on as long as " + c("graphical_session(getuid())") + " finds an "
     "X11 or Wayland session of the user, or until a termination signal arrives.",
     "<b>Configuration always current</b>: " + c("conf_read") + " at every round; a change to "

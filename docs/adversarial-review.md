@@ -98,3 +98,28 @@ stated.
 | A pipe in place of `acks/ID` blocks `rspeak status` | D 1.1 | Inaccurate: only regular files are read; tested, `rspeak status` answers in 0.03 s. A test remains in group 9. |
 | A comment at the end of a line in `rootspeak.conf` invalidates the value | D 1.5 | Inaccurate: comments and spaces are handled; tested, a test remains in group 9. |
 | A symbolic link `/var/lib/rootspeak` created before the installation | D 1.3 | Outside the model: only root writes in `/var/lib`, and root is already trusted. |
+
+## Security check of 28 December 2026
+
+Made on version 0.2.2, before proposing RootSpeak to Debian. «Who» is the one
+who can cause the defect: a local user without privileges.
+
+| # | Defect | Who | Fix | Test |
+|---|---|---|---|---|
+| 1 | A FUSE file system mounted by the user in their own mailbox left root's child stuck in the kernel: `rspeak` hung, and the child kept the lock of the send. | user | The child is abandoned one second after `SIGKILL` and closes the inherited descriptors; the user is not retried until the child ends, for 60 s at most (the same after any time limit); `rspeak purge` stays pending until the copies are removed. | by hand: each command about 21 s, lock free |
+| 2 | `systemd-run` talking to a bus made by the user could print terminal sequences on the administrator's screen or never return. | user | Its error output goes to `/dev/null`; at most 10 s. | by hand: 10 s, nothing printed |
+| 3 | `C2 C2 9B 9B` became a CSI again after the cleaning; invalid bytes and any channel in a confirmation reached the terminal. | user | One UTF-8 pass, invalid bytes replaced with `?`; `channel_text` shows only what RootSpeak writes. | `make unit`, `tests/engine.sh` group 3, fuzzer |
+| 4 | A newline in a journal field imitated another line of `rspeak log`. | user | Every value cleaned, then put on one line without runs of spaces. | `make unit`, scenario J4 |
+| 5 | Each stopped terminal cost up to 3 s: many of them held back the send. | user | 3 s for all the terminals of a user. | by hand: 4 stopped terminals, 3.0 s |
+| 6 | A very long duration overflowed: `rspeak purge` deleted everything. | administrator's mistake | Refused, also in `--expires`. | `tests/engine.sh` group 6 |
+| 7 | Without `XDG_RUNTIME_DIR` the agent used `/tmp`; a TUI window a few columns wide looped for ever. | another user; terminal size | `/run/user/UID`; at least one character per line. | — |
+
+Not changed, on purpose or as a known limit:
+
+- `RSPEAK_TEST` is accepted from root too: this way the tests can never touch
+  the real message store.
+- The pager of the built-in help runs as root: `rspeak` must not be delegated
+  with sudo to someone who is not already an administrator.
+- With `user_allow_other` in `/etc/fuse.conf`, a file system mounted on
+  `users/U` itself can still make root wait.
+- The number of events shown by `rspeak log` has no limit.

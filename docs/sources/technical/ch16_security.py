@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, fig, note, p, table, text, ul, zone
 
@@ -57,7 +57,14 @@ S2 = table(["Risk", "Countermeasure", "Test"], [
      "after opening it, not the name " + c("/dev/pts/N"), c("engine.sh") + ", group 9"],
     ["signals to the wrong processes", "the signal is sent from a child with the user's identity, and only to the "
      "ready PID with the agent's exact command line", c("engine.sh") + ", group 7"],
-    ["a stuck terminal halts sending", "non-blocking write, at most 3 s per terminal", "—"],
+    ["stuck terminals halt sending", "non-blocking write, at most 3 s for all the terminals of a user", "—"],
+    ["a user's file system that never answers (FUSE in the mailbox)", "the child is abandoned one second after "
+     + c("SIGKILL") + ", closes the inherited descriptors, and the user is not retried for 60 s", "checked by hand"],
+    ["a user's bus that never answers, or answers with escape sequences", c("systemd-run") + ": at most 10 s, errors "
+     "to " + c("/dev/null"), "checked by hand"],
+    ["forged channel or journal value imitating a line of the log", c("channel_text") + " and " + c("one_line"),
+     c("make unit") + ", " + c("engine.sh") + " group 3, scenario J4"],
+    ["a duration so large that the computation overflows", "refused by " + c("duration"), c("engine.sh") + ", group 6"],
     ["a user stops root's child (" + c("SIGSTOP") + ")", "time limit even after the output has ended, then "
      + c("SIGKILL"), "—"],
     ["configuration as code", c("rootspeak.conf") + " is a data file: two keys, positive integers", c("engine.sh")

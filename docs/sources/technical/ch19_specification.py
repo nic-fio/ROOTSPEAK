@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 from build import arrow, box, c, fig, note, p, path, table, text, ul, zone
 
@@ -158,7 +158,8 @@ S3 = table(["#", "Invariant"], [
     ["I6", "A message with " + c("incomplete") + " and a free lock is an interrupted sending: the first subsequent "
      + c("rspeak") + " command completes it or, if it had not been saved, cancels it."],
     ["I7", "Root never reads or writes the contents of a mailbox with its own identity: always as the user."],
-    ["I8", "The saved text and title contain no control characters or escape sequences."],
+    ["I8", "The saved text and title are valid UTF-8 and contain no control characters (C0, DEL, C1) or escape "
+     "sequences."],
     ["I9", "IDs always increase (a sequence with " + c("flock") + "); they are reused only if the message store is reset."],
     ["I10", "RootSpeak never locks a session and does not touch sessions without a terminal."],
     ["I11", "The wake-up signal goes only to a ready agent; the mailbox remains the authoritative queue: a lost signal "
@@ -201,6 +202,8 @@ S4 = p("For each point at which a process can be interrupted, the state that rem
         ["a mailbox unreachable during revocation", c("revoking") + " remains", "the next command retries"],
         [c("rspeak purge") + " after the rename", c("sent/.deleting-ID") + ", some copies in the mailboxes",
          "the next " + c("rspeak") + " command removes copies, confirmations, postponements and the folder"],
+        ["a child stuck in the user's folder (a file system that does not answer)", "the copy or the reading of that "
+         "user is not done; the lock is free", "abandoned; the next command retries"],
         ["power failure during sending", c("incomplete") + " on disk; copies and " + c("delivery")
          + " lines perhaps not", "recovery rewrites every missing copy, even if recorded"],
         ["power failure after “Confirmed.”", "confirmation on disk", "none"],
@@ -267,7 +270,8 @@ S7 = table(["", "Requirement"], [
      + c("systemd-devel") + ")"],
     ["desktop", "zenity; a session that runs XDG autostart (" + c("/etc/xdg/autostart") + ")"],
     ["question in the terminal", "bash, zsh or fish at every prompt; sh, dash, ksh and the other shells that read "
-     + c("/etc/profile") + " at login; the text at sending time with any shell"],
+     + c("/etc/profile") + " at login; the text at sending time with any shell. In the official Debian package, zsh "
+     "and bash outside login shells only after " + c("rootspeak-setup hooks-on")],
 ], "«TAB» — Requirements") + \
     p("<b>Supported</b> means that the requirements are met and RootSpeak is designed to work; <b>verified</b> "
       "that it has been tested, and how. The two are distinct.") + \

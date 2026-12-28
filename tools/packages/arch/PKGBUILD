@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # The Arch package: the files are already in $STAGE
 # (tools/packages/make-package.sh), nothing is built here.
@@ -8,8 +8,8 @@ pkgver=@VERSION@
 pkgrel=@REL@
 pkgdesc="@SUMMARY@"
 arch=(x86_64)
-url="https://rootspeak.nicfio.it/"
-license=(PolyForm-Noncommercial-1.0.0)
+url="https://nic-fio.github.io/ROOTSPEAK/"
+license=(GPL-2.0-or-later)
 depends=(glibc systemd systemd-libs sudo procps-ng)
 optdepends=('zenity: the desktop dialog' 'libnotify: notice when a confirmation is not recorded')
 backup=(etc/rootspeak/rootspeak.conf)

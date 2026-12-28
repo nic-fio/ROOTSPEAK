@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 """Generator of the RootSpeak manuals, in the common style of the 7 projects' manuals.
 
@@ -35,7 +35,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-DATE = "October 2026"
+DATE = "December 2026"
 VERSION = re.search(r'^#define RSPEAK_VERSION "([^"]+)"', (ROOT / "src/common.h").read_text(), re.M).group(1)
 
 MANUALS = {
@@ -45,7 +45,7 @@ MANUALS = {
 }
 
 # The common footer, with the licence.
-FOOTER = "RootSpeak · {manual} · Version {version} · {date} · © 2026 Nicola Fiorillo · Licence: PolyForm Noncommercial 1.0.0"
+FOOTER = "RootSpeak · {manual} · Version {version} · {date} · © 2026 Nicola Fiorillo · Licence: GPL-2.0-or-later"
 
 # Index words to show as code (window.MANUAL_CODE_TERMS of manual.js).
 CODE_TERMS = ["zenity"]

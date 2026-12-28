@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -94,9 +94,11 @@ S3 = p("The confirmation question in the terminal depends on the user's shell. T
         + " and commands run with " + c("ssh server command") + " never see it.",
         "Terminal windows already open when RootSpeak is installed receive the text, but the question only from the next "
         "window or the next login.",
-        "If zsh is installed after RootSpeak, reinstalling RootSpeak (the package, or " + c("./install.sh") + ") is enough "
-        "to get the question in zsh; "
-        "fish, instead, gets it even if installed later.",
+        "If zsh is installed after RootSpeak, run " + c("sudo /usr/lib/rootspeak/rootspeak-setup hooks-on")
+        + " (" + c("/usr/local/lib") + " with " + c("install.sh") + ") to get the question in zsh; fish, instead, gets "
+        "it even if installed later.",
+        "With the official Debian package the question in zsh, and in bash terminals on the desktop and in tmux, works "
+        "only after turning the hooks on (" + ref(2, 6) + ").",
     ]) + warn("with " + c("su - mario") + " the terminal window still belongs to whoever opened it: the text sent "
               "with the message does not appear, the question at the prompt does. With " + c("ssh mario@server")
               + " everything works normally.",

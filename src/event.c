@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Structured events in the journal, and their text. */
@@ -14,8 +14,17 @@
 void channel_text(const char *channel, buf_t *out)
 {
 	/* The channel is stored as it is shown: «terminal pts/N» or «desktop»
-	 * (message store format 1). */
-	buf_adds(out, channel);
+	 * (message store format 1). The user can write anything there: whatever
+	 * RootSpeak does not write itself is not shown. */
+	const char *t = !strncmp(channel, "terminal", 8) ? channel + 8 : NULL;
+	bool ok = !*channel || !strcmp(channel, "desktop") || (t && !*t);
+
+	if (t && *t == ' ') {
+		size_t n = strspn(t + 1, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/");
+
+		ok = n > 0 && n <= 32 && !t[1 + n];
+	}
+	buf_adds(out, ok ? channel : "?");
 }
 
 bool event_text(const char *ev, long long id, const char *user, const char *channel,

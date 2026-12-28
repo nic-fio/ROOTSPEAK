@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * The TUI for administrators: rspeak without arguments in a terminal.
@@ -806,6 +806,9 @@ static void list_lines(screen_t *s, const list_t *e, size_t sel, size_t first, c
 
 static void newline(const char *txt, int w, strv_t *out)
 {
+	/* a window reduced to a few columns: at least one character per line, or it never ends */
+	if (w < 1)
+		w = 1;
 	for (const char *p = txt; *p;) {
 		size_t len = strcspn(p, "\n");
 		buf_t line = {0};

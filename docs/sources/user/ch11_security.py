@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 
 import pathlib
 import sys
@@ -10,7 +10,7 @@ from _helpers import CONFIRMED, ref  # noqa: E402
 
 S1 = p("Only the machine's administrators can use " + c("rspeak") + ": the members of the " + c("sudo")
        + " group (" + c("wheel") + " on Fedora and similar systems). RootSpeak keeps no list of its own: whoever joins or "
-       "leaves the group gains or loses access from their next login to the machine (" + ref(2, 6) + ").",
+       "leaves the group gains or loses access from their next login to the machine (" + ref(2, 7) + ").",
        lead=True) + term(
     "mario@server:~$ rspeak list\n"
     "bash: /usr/bin/rspeak: Permission denied",
@@ -89,6 +89,8 @@ S4 = p("Before saving a message, RootSpeak removes from the text and the title t
         ["colour and cursor-movement codes", "removed"],
         ["codes that change the terminal window's title", "removed"],
         ["other invisible control characters", "removed"],
+        ["bytes that are not valid UTF-8 text, for example from a file saved in an old encoding",
+         "replaced with " + c("?")],
     ], "«TAB» — What is left of the text") + \
     p("What RootSpeak reads from the users' mailboxes (confirmations, postponements) is also cleaned before it is shown "
       "to the administrator.")

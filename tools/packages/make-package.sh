@@ -1,6 +1,6 @@
 #!/bin/bash
 # Copyright (c) 2026 Nicola Fiorillo
-# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# SPDX-License-Identifier: GPL-2.0-or-later
 # RootSpeak - Advanced Messaging System for Linux
 # Makes one package from the programs already built for /usr, inside a container
 # of the distribution family (tools/release.sh starts it): the files are copied
@@ -31,7 +31,8 @@ deb)
 	for f in preinst postinst prerm postrm; do install -m 755 "$HERE/debian/$f" "$STAGE/DEBIAN/$f"; done
 	echo /etc/rootspeak/rootspeak.conf >"$STAGE/DEBIAN/conffiles"
 	# the licence where Debian looks for it
-	cp "$SRC/LICENSE.md" "$STAGE/usr/share/doc/rootspeak/copyright"
+	{ printf 'Copyright (c) 2026 Nicola Fiorillo\nSPDX-License-Identifier: GPL-2.0-or-later\n\n'; cat "$SRC/LICENSE.md"; } \
+		>"$STAGE/usr/share/doc/rootspeak/copyright"
 	dpkg-deb --root-owner-group -Zxz --build "$STAGE" "$OUT/rootspeak_$VERSION-${REL}_amd64.deb" >/dev/null
 	;;
 rpm)
@@ -49,7 +50,7 @@ arch)
 	cp "$HERE/arch/rootspeak.install" "$WORK/arch/"
 	chown -R nobody "$WORK/arch"
 	chmod -R a+rX "$STAGE"
-	(cd "$WORK/arch" && runuser -u nobody -- env STAGE="$STAGE" PACKAGER="Nicola Fiorillo <rootspeak@nicfio.it>" PKGDEST="$WORK/arch" PKGEXT=.pkg.tar.zst \
+	(cd "$WORK/arch" && runuser -u nobody -- env STAGE="$STAGE" PACKAGER="Nicola Fiorillo <315794250+nic-fio@users.noreply.github.com>" PKGDEST="$WORK/arch" PKGEXT=.pkg.tar.zst \
 		makepkg --nodeps --noconfirm --nocheck >/dev/null)
 	cp "$WORK"/arch/rootspeak-"$VERSION"-$REL-x86_64.pkg.tar.zst "$OUT/"
 	;;

@@ -1,5 +1,5 @@
 /* Copyright (c) 2026 Nicola Fiorillo
- * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 
 /* RootSpeak - Advanced Messaging System for Linux
  * Users' mailboxes (always with their identity), terminals, agent. */
@@ -254,7 +254,7 @@ bool remove_copy(const user_t *u, long long id)
 {
 	char *d = mailbox_of(u);
 	op_t o = {d, id};
-	bool ok = !is_folder(d) || as_user(u, op_take, &o, NULL, NULL, 0, 20) == 0;
+	bool ok = u->uid == 0 || !is_folder(d) || as_user(u, op_take, &o, NULL, NULL, 0, 20) == 0;
 
 	free(d);
 	return ok;
@@ -270,14 +270,14 @@ bool clear_postponements(const user_t *u, long long id)
 	return ok;
 }
 
-void remove_copies(const user_t *u, long long id)
+bool remove_copies(const user_t *u, long long id)
 {
 	char *d = mailbox_of(u);
 	op_t o = {d, id};
+	bool ok = u->uid == 0 || !is_folder(d) || as_user(u, op_remove, &o, NULL, NULL, 0, 20) == 0;
 
-	if (is_folder(d))
-		as_user(u, op_remove, &o, NULL, NULL, 0, 20);
 	free(d);
+	return ok;
 }
 
 void read_mailbox(const user_t *u, const strv_t *ids, mailbox_t *out)
@@ -372,10 +372,9 @@ void mailbox_free(mailbox_t *c)
 
 /* ---- terminals ---- */
 
-bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n)
+bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n, long long limit)
 {
 	int fd = open(t, O_WRONLY | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
-	struct timespec start, time_now;
 	struct stat st;
 	size_t done = 0;
 
@@ -386,7 +385,6 @@ bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n)
 		close(fd);
 		return false;
 	}
-	clock_gettime(CLOCK_MONOTONIC, &start);
 	while (done < n) {
 		ssize_t w = write(fd, txt + done, n - done);
 
@@ -396,8 +394,7 @@ bool write_terminal(const char *t, uid_t uid, const char *txt, size_t n)
 		}
 		if (w < 0 && errno != EAGAIN && errno != EINTR)
 			break;
-		clock_gettime(CLOCK_MONOTONIC, &time_now);
-		if (time_now.tv_sec - start.tv_sec >= 3)
+		if (now_ms() >= limit)
 			break;
 		poll(&(struct pollfd){.fd = fd, .events = POLLOUT}, 1, 100);
 	}
@@ -430,6 +427,8 @@ void wake_agent(const user_t *u)
 		if (nul >= 0) {
 			dup2(nul, 0);
 			dup2(nul, 1);
+			/* an error can carry text chosen by the user's own bus */
+			dup2(nul, 2);
 		}
 		if (geteuid() == 0)
 			execlp("systemd-run", "systemd-run", "--user", machine, "--collect", "--quiet", agent, "agent",
@@ -438,9 +437,21 @@ void wake_agent(const user_t *u)
 			execlp("systemd-run", "systemd-run", "--user", "--collect", "--quiet", agent, "agent", (char *)NULL);
 		_exit(127);
 	}
-	if (pid > 0)
-		while (waitpid(pid, NULL, 0) < 0 && errno == EINTR)
-			;
+	/* it talks to the user's bus, which may never answer: at most 10 seconds
+	 * (the message is in the mailbox anyway) */
+	if (pid > 0) {
+		long long limit = now_ms() + 10000;
+		pid_t w;
+
+		while ((w = waitpid(pid, NULL, WNOHANG)) == 0 || (w < 0 && errno == EINTR)) {
+			if (now_ms() >= limit) {
+				kill(pid, SIGKILL);
+				waitpid(pid, NULL, 0);
+				break;
+			}
+			poll(NULL, 0, 20);
+		}
+	}
 	free(agent);
 	free(machine);
 }
